@@ -21,16 +21,21 @@ function writeLibrary(data) {
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1480, height: 940, minWidth: 1080, minHeight: 720,
-    backgroundColor: '#541d2a',
+    backgroundColor: '#160d1d',
     title: 'Nexora',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#571e2b', symbolColor: '#f7dce0', height: 42 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true
     }
+  });
+  mainWindow.on('maximize', () => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send('app:window-state', { maximized: true });
+  });
+  mainWindow.on('unmaximize', () => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send('app:window-state', { maximized: false });
   });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 }
@@ -63,6 +68,23 @@ app.whenReady().then(() => {
     } catch (error) { return { ok: false, error: error.message }; }
   });
   ipcMain.handle('app:open-folder', async () => shell.openPath(app.getPath('userData')));
+  ipcMain.handle('app:window-minimize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+    return true;
+  });
+  ipcMain.handle('app:window-toggle-maximize', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return false;
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    else mainWindow.maximize();
+    return mainWindow.isMaximized();
+  });
+  ipcMain.handle('app:window-close', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
+    return true;
+  });
+  ipcMain.handle('app:window-get-state', () => ({
+    maximized: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isMaximized())
+  }));
   ipcMain.handle('app:check-updates', async () => {
     if (isDev) return { ok: false, message: 'Updates are checked in the installed Windows app.' };
     try { await autoUpdater.checkForUpdates(); return { ok: true }; }
