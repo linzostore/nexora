@@ -29,6 +29,7 @@ function parseSteamLibraries() {
   try {
     const text = fs.readFileSync(vdf, 'utf8');
     for (const match of text.matchAll(/"path"\s*"([^"]+)"/g)) roots.push(match[1].replace(/\\\\/g, '\\'));
+    for (const match of text.matchAll(/"\d+"\s*"([A-Z]:\\\\[^\"]+)"/g)) roots.push(match[1].replace(/\\\\/g, '\\'));
   } catch {}
   return [...new Set(roots)];
 }
