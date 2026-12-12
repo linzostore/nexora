@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self';">
+  <title>Nexora</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="rail">
+    <div class="brand"><img src="../assets/nexora.svg" alt="Nexora"><span>NEXORA</span></div>
+    <nav>
+      <button class="nav active" data-view="home" title="Home"><span>⌂</span></button>
+      <button class="nav" data-view="library" title="Library"><span>▣</span></button>
+      <button class="nav" data-view="downloads" title="Downloads"><span>⇩</span></button>
+      <button class="nav" data-view="stats" title="Statistics"><span>◷</span></button>
+    </nav>
+    <button class="rail-add" id="railAdd" title="Add a game">＋</button>
+    <div class="rail-bottom"><button class="nav" id="settingsBtn" title="Settings"><span>⚙</span></button><div class="avatar">N</div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow" id="greeting">YOUR GAMING SPACE</div><h1 id="pageTitle">Good evening, <b>Player</b></h1></div>
+      <div class="top-actions"><label class="search">⌕ <input id="searchInput" placeholder="Search your games..."></label><button class="icon-btn" title="Notifications">♧<i></i></button><div class="profile"><div class="profile-pic">N</div><span>Player</span><small>⌄</small></div></div>
+    </header>
+    <section class="content" id="homeView">
+      <div class="hero">
+        <div class="hero-copy"><div class="pill"><span class="pulse"></span> YOUR PERSONAL GAME HUB</div><h2>Play more.<br><em>Explore everything.</em></h2><p>Your games, all in one place. Build your library and jump straight into the action.</p><button class="primary" id="heroAdd">＋ &nbsp; Add your first game</button></div>
+        <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-logo"><img src="../assets/nexora.svg" alt=""></div><div class="hero-caption">THE NEXT LEVEL<br><b>STARTS HERE</b></div></div>
+        <div class="hero-index">NEXORA / 001</div>
+      </div>
+      <div class="section-heading"><div><div class="eyebrow">READY WHEN YOU ARE</div><h2>Recently added</h2></div><button class="text-btn" data-view="library">View library <span>→</span></button></div>
+      <div class="game-grid" id="recentGames"></div>
+      <div class="lower-grid">
+        <div class="panel downloads-panel"><div class="panel-head"><div><div class="eyebrow">YOUR ACTIVITY</div><h3>Downloads</h3></div><span class="panel-icon">⇩</span></div><div class="empty-line"><div class="empty-icon">⇩</div><div><b>Nothing downloading</b><small>Your downloads will appear here.</small></div><span class="status">ALL CLEAR</span></div></div>
+        <div class="panel stat-panel"><div class="panel-head"><div><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h3>Your statistics</h3></div><span class="panel-icon">↗</span></div><div class="stat-content"><div class="stat-ring"><div><strong id="gameCount">0</strong><small>GAMES</small></div></div><div class="stat-list"><div><span class="dot pink"></span><span>In your library</span><b id="statLibrary">0</b></div><div><span class="dot purple"></span><span>Ready to play</span><b id="statReady">0</b></div></div></div></div>
+      </div>
+    </section>
+    <section class="content hidden" id="libraryView"><div class="section-heading library-heading"><div><div class="eyebrow">ALL YOUR FAVORITES</div><h2>Game library</h2><p class="subcopy">Your collection, ready for the next adventure.</p></div><button class="primary" id="libraryAdd">＋ Add a game</button></div><div class="library-toolbar"><span id="libraryCount">0 GAMES</span><span>LOCAL PC LIBRARY</span></div><div class="game-grid library-grid" id="allGames"></div></section>
+    <section class="content hidden" id="downloadsView"><div class="section-heading"><div><div class="eyebrow">DOWNLOAD MANAGER</div><h2>Downloads</h2><p class="subcopy">Keep track of what's being installed.</p></div></div><div class="panel empty-state"><div class="empty-icon large">⇩</div><h3>No active downloads</h3><p>When downloads are available, you'll see their progress here.</p></div></section>
+    <section class="content hidden" id="statsView"><div class="section-heading"><div><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h2>Statistics</h2><p class="subcopy">A little overview of your Nexora library.</p></div></div><div class="stats-cards"><div class="panel metric"><span>GAMES IN LIBRARY</span><b id="bigGameCount">0</b><small>Added to this PC</small></div><div class="panel metric"><span>READY TO PLAY</span><b id="bigReady">0</b><small>Available game files</small></div></div></section>
+    <footer><span>✦ NEXORA</span><span>MADE FOR YOUR NEXT ADVENTURE</span><span>VERSION 1.0.0</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="renderer.js"></script>
+</body></html>

@@ -1,0 +1,50 @@
+{
+  "name": "nexora-launcher",
+  "version": "1.0.0",
+  "description": "Nexora — your games, beautifully organized.",
+  "main": "src/main.js",
+  "author": "linzostore",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/generate-icon.js",
+    "dist:win": "npm run icons && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "sharp": "^0.33.5",
+    "to-ico": "^1.1.5"
+  },
+  "build": {
+    "appId": "com.linzostore.nexora",
+    "productName": "Nexora",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nexora"
+    }
+  }
+}
