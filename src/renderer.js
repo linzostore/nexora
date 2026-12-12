@@ -44,3 +44,7 @@ if (window.nexora.onUpdateStatus) {
     if (status.type === 'error') toast('Could not check for updates. Will retry later.');
   });
 }
+
+document.querySelectorAll('[data-store]').forEach(button => {
+  button.addEventListener('click', () => window.nexora.openExternal(button.dataset.store));
+});
