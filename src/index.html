@@ -54,6 +54,29 @@
 </header>
 <section class="content" id="homeView">
   <div class="welcome-row"><div><div class="eyebrow" id="greeting">WELCOME BACK, PLAYER</div><h1>Your next session<br><em>starts here.</em></h1><p class="subcopy">All your PC games. One beautiful place to play.</p></div><button class="primary" id="heroAdd">＋ Add a game</button></div>
+  <section class="dashboard-grid">
+    <article class="dashboard-panel player-panel">
+      <div class="panel-kicker">PLAYER PROFILE <span class="live-tag"><i></i> LOCAL</span></div>
+      <div class="player-identity"><img id="playerAvatar" class="player-avatar" alt="Player avatar"><div class="player-names"><h3 id="playerName">Local Player</h3><span id="playerUsername">@player</span><small><i class="green-dot"></i> Online on this PC</small></div></div>
+      <div class="player-stats"><div><b id="playerLevel">01</b><small>LEVEL</small></div><div><b id="playerPoints">120</b><small>XP POINTS</small></div><div><b id="playerGames">0</b><small>GAMES</small></div></div>
+      <button class="profile-edit-btn" id="editProfileBtn">Edit player profile <span>↗</span></button>
+    </article>
+    <article class="dashboard-panel quest-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">PLAYER MISSIONS</div><h3>Daily quests</h3></div><span class="quest-count">2 ACTIVE</span></div>
+      <div class="quest-row"><span class="quest-icon">▦</span><div><b>Build your library</b><small>Add 3 games to Nexora</small><div class="quest-track"><i id="questLibraryFill"></i></div></div><strong id="questLibraryText">0/3</strong></div>
+      <div class="quest-row"><span class="quest-icon">▶</span><div><b>Ready, player one</b><small>Launch a game from Nexora</small><div class="quest-track"><i id="questLaunchFill"></i></div></div><strong id="questLaunchText">0/1</strong></div>
+    </article>
+    <article class="dashboard-panel ranking-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">COMMUNITY</div><h3>Rankings</h3></div><span class="rank-season">SEASON 01</span></div>
+      <div class="rank-you"><span class="rank-number">#—</span><div><b id="rankPlayerName">Local Player</b><small>Local player · profile score</small></div><strong id="rankScore">120 XP</strong></div>
+      <div class="rank-preview"><span>01</span><b>Nova</b><small>2,840 XP</small></div><div class="rank-preview"><span>02</span><b>Rift</b><small>2,510 XP</small></div>
+      <p class="rank-note">Online rankings will appear when Nexora accounts are connected.</p>
+    </article>
+    <article class="dashboard-panel activity-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">YOUR SESSION LOG</div><h3>Recent activities</h3></div><span class="activity-live"><i></i> LIVE</span></div>
+      <div id="recentActivityList" class="activity-list"><div class="activity-empty">Your game activity will appear here.</div></div>
+    </article>
+  </section>
   <article class="hero">
     <div class="hero-copy"><span class="pill"><span class="pulse"></span> YOUR GAMING SPACE</span><h2>One library.<br><em>Every adventure.</em></h2><p>Bring your Steam, Epic, Xbox and PC games together. Find a game and jump straight in.</p><div class="hero-actions"><button class="primary" data-view="library">Open library <b>→</b></button><button class="secondary" data-view="store">Explore games</button></div></div>
     <div class="hero-visual"><div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div><div class="visual-glow"></div><img src="../assets/nexora.svg" alt="" class="hero-logo"><span class="visual-label">NEXORA / PLAY WITHOUT LIMITS</span><div class="visual-chip">✦ YOUR UNIVERSE</div></div>
@@ -76,7 +99,7 @@
   <div class="scan-progress hidden" id="scanProgress"><div class="scan-progress-track"><span id="scanProgressFill"></span></div><small id="scanProgressText">Preparing scan…</small></div>
   <div class="game-grid library-grid" id="allGames"></div>
 </section>
-<section class="content hidden" id="downloadsView"><div class="page-heading"><div><div class="eyebrow">DOWNLOAD MANAGER</div><h1>Downloads</h1><p class="subcopy">Your game platform handles downloads and updates.</p></div></div><div class="empty-panel"><div class="empty-symbol">⇩</div><h3>No active downloads</h3><p>Nexora launches official platforms. Steam, Epic and Xbox manage their own game downloads.</p></div></section>
+<section class="content hidden" id="downloadsView"><div class="page-heading"><div><div class="eyebrow">DOWNLOAD MANAGER</div><h1>Downloads</h1><p class="subcopy">Your game platform handles downloads and updates.</p></div></div><article class="download-panel hidden" id="updateDownloadCard"><div class="download-heading"><div><div class="eyebrow">NEXORA UPDATE</div><h3 id="downloadTitle">Downloading launcher update</h3><p id="downloadStatusText">Preparing update files…</p></div><strong id="downloadPercent">0%</strong></div><div class="download-track"><i id="downloadProgressFill"></i><span></span></div><div class="download-meta"><span id="downloadMetaLeft">Nexora update</span><span id="downloadMetaRight">0% complete</span></div></article><div class="empty-panel" id="noDownloadsPanel"><div class="empty-symbol">⇩</div><h3>No active downloads</h3><p>When Nexora downloads an app update, its live progress and percentage will appear here. Steam, Epic and Xbox manage game downloads in their own apps.</p></div></section>
 <section class="content hidden" id="statsView"><div class="page-heading"><div><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h1>Playtime & stats</h1><p class="subcopy">A quick look at your local collection.</p></div></div><div class="stats-cards"><div class="metric"><span>GAMES IN LIBRARY</span><b id="bigGameCount">0</b></div><div class="metric"><span>READY TO PLAY</span><b id="bigReady">0</b></div></div><div class="empty-panel stats-note"><h3>Your collection at a glance</h3><p>Game count is based on games saved in this Nexora profile. Playtime tracking can be added when per-game session tracking is enabled.</p></div></section>
 <section class="content hidden" id="storeView"><div class="page-heading"><div><div class="eyebrow">DISCOVER SOMETHING NEW</div><h1>Discover games</h1><p class="subcopy">Explore a hand-picked collection and visit official game pages.</p></div></div><div class="store-grid">
   <article class="store-card rec-minecraft"><div class="store-art">M</div><div><span>SANDBOX</span><h3>Minecraft</h3><p>Build, explore and create your own world.</p><button data-store="https://www.minecraft.net/download">Official download ↗</button></div></article>
@@ -94,5 +117,5 @@
 <section class="content hidden" id="notificationsView"><div class="page-heading"><div><div class="eyebrow">WHAT'S NEW</div><h1>Notifications</h1><p class="subcopy">Launcher updates and messages.</p></div></div><div class="empty-panel"><div class="empty-symbol">♧</div><h3>You're all caught up</h3><p>Nexora update notifications will appear here and in Windows.</p></div></section>
 </main></div>
 <div class="review-overlay hidden" id="reviewOverlay"><section class="review-dialog"><div class="review-heading"><div><div class="eyebrow">NEXORA DISCOVERY</div><h2>Detected games</h2><p class="subcopy" id="reviewSummary">Review games found on this PC.</p></div><button class="review-close" id="closeReview" aria-label="Close">×</button></div><div class="review-list" id="detectedList"></div><div class="review-footer"><span id="reviewCount">0 selected</span><div><button class="scan-btn" id="cancelReview">Not now</button><button class="primary" id="addSelectedGames">＋ Add selected</button></div></div></section></div>
-<div class="toast" id="toast"></div><script src="renderer.js"></script>
+<div class="profile-overlay hidden" id="profileOverlay"><section class="profile-dialog"><div class="profile-dialog-head"><div><div class="eyebrow">NEXORA PLAYER CARD</div><h2>Edit player profile</h2></div><button class="review-close" id="closeProfile" aria-label="Close">×</button></div><label class="avatar-upload" for="avatarFile"><img id="avatarPreview" alt="Avatar preview"><span>Change profile picture</span><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><label class="profile-field">Player name<input id="profileNameInput" maxlength="24" placeholder="Your player name"></label><label class="profile-field">Username<input id="profileUsernameInput" maxlength="20" placeholder="your_username"></label><div class="profile-dialog-actions"><button class="scan-btn" id="cancelProfile">Cancel</button><button class="primary" id="saveProfile">Save profile</button></div></section></div>\n<div class="toast" id="toast"></div><script src="renderer.js"></script>
 </body></html>
