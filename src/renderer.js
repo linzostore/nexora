@@ -52,3 +52,21 @@ if(window.nexora.onUpdateStatus)window.nexora.onUpdateStatus(status=>{
  if(status.type==='downloaded')toast('Nexora updated to v'+status.version+' — restarting…');
  if(status.type==='error')toast('Could not check for updates. Will retry later.');
 });
+
+/* Custom Nexora title-bar controls */
+const maximizeButton = $('windowMaximize');
+const maximizeGlyph = $('maximizeGlyph');
+function setWindowMaximized(maximized) {
+  if (!maximizeButton || !maximizeGlyph) return;
+  maximizeGlyph.classList.toggle('is-maximized', Boolean(maximized));
+  maximizeButton.title = maximized ? 'Restore' : 'Maximize';
+  maximizeButton.setAttribute('aria-label', maximized ? 'Restore' : 'Maximize');
+}
+if ($('windowMinimize')) $('windowMinimize').addEventListener('click', () => window.nexora.minimizeWindow());
+if (maximizeButton) maximizeButton.addEventListener('click', async () => {
+  const maximized = await window.nexora.toggleMaximizeWindow();
+  setWindowMaximized(maximized);
+});
+if ($('windowClose')) $('windowClose').addEventListener('click', () => window.nexora.closeWindow());
+if (window.nexora.onWindowStateChange) window.nexora.onWindowStateChange(state => setWindowMaximized(state.maximized));
+if (window.nexora.getWindowState) window.nexora.getWindowState().then(state => setWindowMaximized(state.maximized));
