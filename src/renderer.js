@@ -70,3 +70,37 @@ if (maximizeButton) maximizeButton.addEventListener('click', async () => {
 if ($('windowClose')) $('windowClose').addEventListener('click', () => window.nexora.closeWindow());
 if (window.nexora.onWindowStateChange) window.nexora.onWindowStateChange(state => setWindowMaximized(state.maximized));
 if (window.nexora.getWindowState) window.nexora.getWindowState().then(state => setWindowMaximized(state.maximized));
+
+
+/* Fullscreen and distraction-free Gaming Mode */
+const gamingModeBtn = $('gamingModeBtn');
+const fullscreenBtn = $('fullscreenBtn');
+let gamingMode = false;
+function setGamingMode(enabled) {
+  gamingMode = Boolean(enabled);
+  document.body.classList.toggle('gaming-mode', gamingMode);
+  if (gamingModeBtn) {
+    gamingModeBtn.classList.toggle('active', gamingMode);
+    gamingModeBtn.textContent = gamingMode ? '✦ Gaming Mode ON' : '⚡ Gaming Mode';
+    gamingModeBtn.setAttribute('aria-pressed', String(gamingMode));
+  }
+  toast(gamingMode ? 'Gaming Mode enabled — distraction-free view.' : 'Gaming Mode disabled.');
+}
+if (gamingModeBtn) gamingModeBtn.addEventListener('click', () => setGamingMode(!gamingMode));
+if (fullscreenBtn) fullscreenBtn.addEventListener('click', async () => {
+  const state = await window.nexora.toggleFullscreen();
+  fullscreenBtn.classList.toggle('active', state.fullscreen);
+  fullscreenBtn.title = state.fullscreen ? 'Exit fullscreen (F11)' : 'Enter fullscreen (F11)';
+  toast(state.fullscreen ? 'Fullscreen enabled.' : 'Fullscreen disabled.');
+});
+document.addEventListener('keydown', async event => {
+  if (event.key === 'F11') {
+    event.preventDefault();
+    const state = await window.nexora.toggleFullscreen();
+    if (fullscreenBtn) fullscreenBtn.classList.toggle('active', state.fullscreen);
+  }
+  if (event.key === 'Escape' && gamingMode) setGamingMode(false);
+});
+if (window.nexora.getWindowState) window.nexora.getWindowState().then(state => {
+  if (fullscreenBtn) fullscreenBtn.classList.toggle('active', state.fullscreen);
+});
