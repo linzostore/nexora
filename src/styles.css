@@ -275,3 +275,34 @@ body:after{
 @media(prefers-reduced-motion:reduce){
   body:before,body:after{animation:none!important}
 }
+
+
+/* Automatic game discovery and review UI */
+.scanner-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scan-btn{border:1px solid #b978ff55;border-radius:10px;padding:10px 13px;background:#ffffff0b;color:#f1e4f8;font-size:9px;font-weight:800;transition:.18s}
+.scan-btn:hover{background:#9d5bc533;border-color:#d28bff99}
+.scan-btn:disabled{opacity:.55;cursor:wait}
+.scanner-settings{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border:1px solid #ffffff13;border-radius:12px;background:#ffffff07;color:#cbb9d5;font-size:9px}
+.scanner-settings label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.scanner-settings input,.detected-row input{accent-color:#c46be8;width:14px;height:14px}
+#scanFoldersLabel{color:#a995b4;max-width:100%;overflow-wrap:anywhere}
+.scan-progress{padding:0 2px 12px}
+.scan-progress-track{height:6px;border-radius:9px;overflow:hidden;background:#ffffff12}
+.scan-progress-track span{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#c34f9b,#8654d7,#6bc6e4);box-shadow:0 0 12px #b45bdf88;transition:width .25s}
+.scan-progress small{display:block;margin-top:7px;color:#bba8c5;font-size:8px}
+.review-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#08050dcc;backdrop-filter:blur(12px)}
+.review-dialog{width:min(680px,100%);max-height:min(78vh,720px);display:flex;flex-direction:column;border:1px solid #b978ff44;border-radius:18px;padding:22px;background:linear-gradient(145deg,#30203b,#1b1328);box-shadow:0 25px 90px #000a}
+.review-heading{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #ffffff14}
+.review-heading h2{font-size:20px;margin:6px 0}
+.review-close{width:32px;height:32px;border:0;border-radius:9px;background:#ffffff10;color:#fff;font-size:22px}
+.review-list{overflow:auto;min-height:100px;padding:8px 2px}
+.detected-row{display:flex;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px solid #ffffff0d;cursor:pointer}
+.detected-row:hover{background:#ffffff08}
+.detected-game-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#9d5bc5,#4d3976);color:#fff}
+.detected-game-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.detected-game-info b{font-size:11px}
+.detected-game-info small{font-size:8px;color:#a995b4;overflow-wrap:anywhere}
+.detected-source{font-size:8px;color:#d3a9e8;white-space:nowrap}
+.review-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid #ffffff14;color:#bba8c5;font-size:9px}
+.review-footer>div{display:flex;gap:8px}
+@media(max-width:650px){.scanner-actions{width:100%}.review-dialog{padding:15px}.detected-source{display:none}.scanner-settings{gap:10px}.review-footer{align-items:flex-start;flex-direction:column}}
