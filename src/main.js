@@ -1,9 +1,11 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 
 let mainWindow;
+let updateInstallTimer;
 const isDev = !app.isPackaged;
 const dataFile = () => path.join(app.getPath('userData'), 'library.json');
 
@@ -61,10 +63,51 @@ app.whenReady().then(() => {
     } catch (error) { return { ok: false, error: error.message }; }
   });
   ipcMain.handle('app:open-folder', async () => shell.openPath(app.getPath('userData')));
+  ipcMain.handle('app:check-updates', async () => {
+    if (isDev) return { ok: false, message: 'Updates are checked in the installed Windows app.' };
+    try { await autoUpdater.checkForUpdates(); return { ok: true }; }
+    catch (error) { return { ok: false, message: error.message }; }
+  });
   ipcMain.handle('app:open-external', (_, url) => {
     if (typeof url === 'string' && /^https:\/\//i.test(url)) return shell.openExternal(url);
   });
   createWindow();
+
+  // Production builds are published as GitHub Releases by the Windows workflow.
+  // electron-updater downloads updates in the background and installs after notifying the user.
+  if (!isDev) {
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('checking-for-update', () => console.log('[Nexora] Checking for updates…'));
+    autoUpdater.on('update-available', info => {
+      console.log('[Nexora] Update available:', info.version);
+      if (Notification.isSupported()) {
+        new Notification({ title: 'Nexora update found', body: 'A new version is downloading in the background.' }).show();
+      }
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:update-status', { type: 'available', version: info.version });
+    });
+    autoUpdater.on('update-not-available', info => console.log('[Nexora] Already up to date:', info.version));
+    autoUpdater.on('download-progress', progress => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:update-status', { type: 'progress', percent: Math.round(progress.percent) });
+    });
+    autoUpdater.on('update-downloaded', info => {
+      const version = info.version;
+      if (Notification.isSupported()) {
+        const notice = new Notification({ title: 'Nexora updated', body: `Version ${version} is ready. Nexora will restart to finish updating.` });
+        notice.show();
+      }
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:update-status', { type: 'downloaded', version });
+      // Give the in-app and Windows notifications time to appear before restarting.
+      updateInstallTimer = setTimeout(() => autoUpdater.quitAndInstall(false, true), 7000);
+    });
+    autoUpdater.on('error', error => {
+      console.error('[Nexora] Auto-update error:', error);
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:update-status', { type: 'error' });
+    });
+    setTimeout(() => autoUpdater.checkForUpdates().catch(error => console.error('[Nexora] Update check failed:', error)), 5000);
+    setInterval(() => autoUpdater.checkForUpdates().catch(error => console.error('[Nexora] Update check failed:', error)), 4 * 60 * 60 * 1000);
+  }
+
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
