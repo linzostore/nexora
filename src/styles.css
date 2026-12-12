@@ -306,3 +306,6 @@ body:after{
 .review-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid #ffffff14;color:#bba8c5;font-size:9px}
 .review-footer>div{display:flex;gap:8px}
 @media(max-width:650px){.scanner-actions{width:100%}.review-dialog{padding:15px}.detected-source{display:none}.scanner-settings{gap:10px}.review-footer{align-items:flex-start;flex-direction:column}}
+
+.folder-chip{display:inline-flex;align-items:center;gap:5px;margin:3px;padding:4px 6px 4px 8px;border:1px solid #ffffff18;border-radius:7px;background:#ffffff08;color:#d8c2e2;overflow-wrap:anywhere}
+.folder-chip button{border:0;background:transparent;color:#e9a2c9;font-size:14px;line-height:1;cursor:pointer}
