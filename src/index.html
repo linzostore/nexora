@@ -127,6 +127,15 @@
       <div class="play-connect-actions"><button class="primary" id="playStoreLaunchBtn">▶ Launch Android Play Store</button><button class="secondary" data-store="https://www.bluestacks.com/">Get BlueStacks ↗</button><button class="secondary" data-store="https://play.google.com/store/games">Browse Google Play ↗</button></div><p id="playStoreEmulatorStatus" class="play-emulator-status">Checking for installed Android emulators…</p>
     </div>
   </article>
+  <article class="dashboard-panel play-search-panel">
+    <div class="panel-kicker">FIND ANDROID GAMES</div><h2>Search Play Store</h2>
+    <p>Search from Nexora and open matching games directly in the Play Store app inside your running Android emulator.</p>
+    <form id="playStoreSearchForm" class="play-search-form">
+      <input id="playStoreSearchInput" type="search" maxlength="100" placeholder="Search games, e.g. Minecraft or Roblox" autocomplete="off" aria-label="Search Google Play games"/>
+      <button class="primary" type="submit" id="playStoreSearchButton">Search games ↗</button>
+    </form>
+    <p class="play-emulator-status" id="playStoreSearchStatus">Launch your emulator, then search for a game here.</p>
+  </article>
   <div class="play-info-grid">
     <article class="dashboard-panel"><div class="panel-kicker">HOW IT WORKS</div><h3>Use your official Google app</h3><p>A Google Play-certified Android emulator such as BlueStacks can run the Android Play Store. Install the emulator, sign in inside it, then install apps and games as usual.</p></article>
     <article class="dashboard-panel"><div class="panel-kicker">PC COMPATIBILITY</div><h3>Check your system first</h3><p>Google lists Windows 10 (version 2004) or newer, 8 GB RAM, an SSD with 10 GB free, four physical CPU cores and hardware virtualization among its minimum requirements.</p><button class="text-btn" data-store="https://support.google.com/googleplay/answer/11358071">View official requirements ↗</button></article>
