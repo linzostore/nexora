@@ -6,7 +6,7 @@
   "author": "linzostore",
   "license": "MIT",
   "scripts": {
-    "start": "electron .",
+    "start": "npm run icons && electron .",
     "icons": "node scripts/generate-icon.js",
     "dist:win": "npm run icons && electron-builder --win nsis"
   },
@@ -26,6 +26,7 @@
     "files": [
       "src/**/*",
       "assets/**/*",
+      "build/**/*",
       "package.json"
     ],
     "win": {
@@ -33,9 +34,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ]
     },
