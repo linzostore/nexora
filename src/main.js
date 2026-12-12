@@ -238,6 +238,11 @@ app.whenReady().then(() => {
     if (typeof url === 'string' && /^https:\/\//i.test(url)) return shell.openExternal(url);
   });
   createWindow();
+  // Periodic discovery is opt-in and only scans sources the user selected.
+  setInterval(() => {
+    const settings = readLibrary();
+    if (settings.periodicScan && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('scanner:periodic-reminder');
+  }, 24 * 60 * 60 * 1000);
 
   // Production builds are published as GitHub Releases by the Windows workflow.
   // electron-updater downloads updates in the background and installs after notifying the user.
