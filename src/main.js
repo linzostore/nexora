@@ -195,7 +195,11 @@ app.whenReady().then(() => {
     if (!game) return { ok: false, error: 'Game not found in your library.' };
     const target = game.launchTarget || game.path;
     if (!target) return { ok: false, error: 'No launch target is saved for this game.' };
-    if (/^(steam:|com\.epicgames\.launcher:|shell:)/i.test(target)) {
+    if (/^shell:/i.test(target) && process.platform === 'win32') {
+      try { const child = spawn('explorer.exe', [target], { detached: true, stdio: 'ignore', windowsHide: true }); child.unref(); return { ok: true }; }
+      catch (error) { return { ok: false, error: error.message }; }
+    }
+    if (/^(steam:|com\.epicgames\.launcher:)/i.test(target)) {
       try { await shell.openExternal(target); return { ok: true }; }
       catch (error) { return { ok: false, error: error.message }; }
     }
