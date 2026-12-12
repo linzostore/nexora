@@ -194,3 +194,44 @@ body.gaming-mode .hero{height:290px}
 body.gaming-mode .hero-n{width:145px;height:145px;font-size:115px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:1000px){.mode-btn{font-size:8px;padding:0 8px}.top-actions{gap:7px}}
+
+
+/* Nexora animated aurora background */
+html,body{background:#100b19}
+body{position:relative;isolation:isolate}
+body:before{
+  content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 18%,#8b3f9b55 0,transparent 32%),
+    radial-gradient(ellipse at 78% 22%,#493f9b55 0,transparent 34%),
+    radial-gradient(ellipse at 54% 82%,#a13c7950 0,transparent 32%),
+    radial-gradient(ellipse at 5% 85%,#284d7950 0,transparent 30%),
+    linear-gradient(135deg,#100b19 0%,#1b1028 48%,#100d20 100%);
+  background-size:140% 140%;animation:aurora-drift 24s ease-in-out infinite alternate;
+}
+body:after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(#ffffff 0.7px,transparent .9px);
+  background-size:38px 38px;
+  mask-image:linear-gradient(180deg,#000 0%,transparent 90%);
+}
+.app-shell{background:transparent}
+.main{background:linear-gradient(145deg,#24152fe8,#171020ed 72%);backdrop-filter:blur(22px)}
+.sidebar{background:linear-gradient(180deg,#34203fe8,#1c1428ed);backdrop-filter:blur(20px)}
+.hero{
+  background:
+    radial-gradient(ellipse at 82% 22%,#f18bc755,transparent 28%),
+    radial-gradient(ellipse at 65% 100%,#8c5ce066,transparent 42%),
+    linear-gradient(115deg,#57305f 0%,#39254f 48%,#20203f 100%);
+}
+.hero:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:linear-gradient(#ffffff18 1px,transparent 1px),linear-gradient(90deg,#ffffff18 1px,transparent 1px);
+  background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000 75%);
+}
+@keyframes aurora-drift{
+  0%{transform:translate3d(-1.5%,0,0) scale(1);filter:hue-rotate(0deg)}
+  50%{transform:translate3d(1%,1.5%,0) scale(1.04);filter:hue-rotate(12deg)}
+  100%{transform:translate3d(2%,-1%,0) scale(1.07);filter:hue-rotate(-10deg)}
+}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
