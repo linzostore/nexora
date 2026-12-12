@@ -235,3 +235,43 @@ body:after{
   100%{transform:translate3d(2%,-1%,0) scale(1.07);filter:hue-rotate(-10deg)}
 }
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
+
+
+/* Nexora ambient game-space background v2 */
+body:before{
+  inset:-28%;
+  background:
+    radial-gradient(ellipse 34% 28% at 16% 24%,#a34fbd66 0,transparent 72%),
+    radial-gradient(ellipse 30% 38% at 82% 18%,#5861c866 0,transparent 72%),
+    radial-gradient(ellipse 38% 30% at 62% 78%,#d34f9c4d 0,transparent 72%),
+    radial-gradient(ellipse 28% 34% at 12% 86%,#327eaa4d 0,transparent 72%),
+    radial-gradient(ellipse 24% 24% at 48% 48%,#7546b52e 0,transparent 75%),
+    linear-gradient(135deg,#100b19 0%,#1b1028 48%,#100d20 100%);
+  background-size:160% 160%;
+  animation:nebula-flow 32s ease-in-out infinite alternate;
+  will-change:transform,filter;
+}
+body:after{
+  opacity:.24;
+  background-image:
+    radial-gradient(circle,#ffffffbb .7px,transparent 1px),
+    radial-gradient(circle,#d6a9ff99 .8px,transparent 1.2px),
+    radial-gradient(circle,#8edcff88 .65px,transparent 1px),
+    radial-gradient(ellipse at center,#ffffff0a 0%,transparent 68%);
+  background-size:73px 73px,113px 113px,167px 167px,100% 100%;
+  background-position:0 0,31px 47px,83px 19px,center;
+  animation:starfield-drift 55s linear infinite;
+}
+@keyframes nebula-flow{
+  0%{transform:translate3d(-1.8%,1%,0) scale(1);filter:hue-rotate(-8deg) saturate(1)}
+  35%{transform:translate3d(1.2%,-1.5%,0) scale(1.035);filter:hue-rotate(8deg) saturate(1.12)}
+  70%{transform:translate3d(2%,1.4%,0) scale(1.07);filter:hue-rotate(-3deg) saturate(1.08)}
+  100%{transform:translate3d(-.8%,-1%,0) scale(1.04);filter:hue-rotate(12deg) saturate(1.15)}
+}
+@keyframes starfield-drift{
+  from{background-position:0 0,31px 47px,83px 19px,center}
+  to{background-position:73px 146px,-82px 160px,250px -148px,center}
+}
+@media(prefers-reduced-motion:reduce){
+  body:before,body:after{animation:none!important}
+}
