@@ -18,20 +18,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Set a unique release version
         shell: pwsh
         run: |
           node -e "const fs=require('fs'); const p=require('./package.json'); p.version='1.0.' + process.env.GITHUB_RUN_NUMBER; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');"
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build and publish Windows installer to GitHub Releases
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/main.js
+          node --check src/preload.js
+          node --check src/renderer.js
+
+      - name: Build Windows installer and update metadata
         run: npx electron-builder --win nsis --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish GitHub Release for auto-updates
+        shell: pwsh
+        run: gh release edit "v1.0.$env:GITHUB_RUN_NUMBER" --draft=false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Upload installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
