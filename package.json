@@ -8,7 +8,7 @@
   "scripts": {
     "start": "npm run icons && electron .",
     "icons": "node scripts/generate-icon.js",
-    "dist:win": "npm run icons && electron-builder --win nsis"
+    "dist:win": "npm run icons && electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^34.0.0",
