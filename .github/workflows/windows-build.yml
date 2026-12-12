@@ -1,12 +1,16 @@
-name: Build Nexora for Windows
+name: Build and publish Nexora for Windows
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: nexora-windows-release
+  cancel-in-progress: true
+
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-installer:
@@ -18,11 +22,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Set a unique release version
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'); const p=require('./package.json'); p.version='1.0.' + process.env.GITHUB_RUN_NUMBER; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build Windows installer
-        run: npm run dist:win
-      - name: Upload installer
+      - name: Build and publish Windows installer to GitHub Releases
+        run: npx electron-builder --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload installer as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: Nexora-Windows-Installer
