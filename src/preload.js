@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('nexora', {
   openDataFolder: () => ipcRenderer.invoke('app:open-folder'),
   minimizeWindow: () => ipcRenderer.invoke('app:window-minimize'),
   toggleMaximizeWindow: () => ipcRenderer.invoke('app:window-toggle-maximize'),
+  toggleFullscreen: () => ipcRenderer.invoke('app:window-toggle-fullscreen'),
   closeWindow: () => ipcRenderer.invoke('app:window-close'),
   getWindowState: () => ipcRenderer.invoke('app:window-get-state'),
   onWindowStateChange: callback => ipcRenderer.on('app:window-state', (_, state) => callback(state)),
