@@ -170,3 +170,27 @@ body{display:flex;flex-direction:column}
 
 .maximize-glyph.is-maximized:before{content:"";position:absolute;width:8px;height:7px;left:-4px;top:-4px;border:1px solid currentColor;border-radius:1px;background:#30203b}
 .maximize-glyph.is-maximized{transform:translate(2px,2px)}
+
+
+/* Nexora fullscreen, gaming mode and motion system */
+.mode-btn{height:34px;padding:0 12px;border:1px solid #b978ff55;border-radius:10px;background:linear-gradient(110deg,#8f4bc955,#5941a955);color:#f7eaff;font-size:9px;font-weight:800;letter-spacing:.2px;transition:transform .2s,box-shadow .2s,background .2s}
+.mode-btn:hover,.fullscreen-btn:hover{transform:translateY(-2px);box-shadow:0 0 18px #b46aff55}
+.mode-btn.active,.fullscreen-btn.active{background:linear-gradient(110deg,#d64b9b,#8654d7);border-color:#f5b4ff;color:white;box-shadow:0 0 20px #b34df566}
+.fullscreen-btn{font-size:19px}
+.game-card,.recommend-card,.store-card,.side-panel,.hero{animation:rise-in .55s cubic-bezier(.2,.75,.25,1) both}
+.game-card:nth-child(2),.recommend-card:nth-child(2){animation-delay:.06s}.game-card:nth-child(3),.recommend-card:nth-child(3){animation-delay:.12s}.recommend-card:nth-child(4){animation-delay:.18s}
+.game-card:hover,.recommend-card:hover,.store-card:hover{transform:translateY(-4px);border-color:#d28bff66;box-shadow:0 15px 34px #09050e77,0 0 18px #a34de522}
+.hero-ring{animation:orbit 24s linear infinite}.ring-b{animation-direction:reverse;animation-duration:18s}.hero-n{animation:float-n 5s ease-in-out infinite}
+.pulse{animation:pulse-glow 1.8s ease-in-out infinite}
+@keyframes rise-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes float-n{0%,100%{translate:0 0;rotate:-9deg}50%{translate:0 -8px;rotate:-5deg}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 5px #9ef0c3}50%{box-shadow:0 0 15px #9ef0c3,0 0 24px #9ef0c355}}
+body.gaming-mode .window-titlebar,body.gaming-mode .sidebar,body.gaming-mode .topbar{display:none!important}
+body.gaming-mode .app-shell{height:100vh;padding:0;gap:0;background:radial-gradient(ellipse at 70% 0%,#51245b 0%,#1b1025 65%)}
+body.gaming-mode .main{border:0;border-radius:0;box-shadow:none;background:linear-gradient(145deg,#24112f,#120d1b)}
+body.gaming-mode .content{padding:34px clamp(22px,5vw,76px);min-height:100vh}
+body.gaming-mode .hero{height:290px}
+body.gaming-mode .hero-n{width:145px;height:145px;font-size:115px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:1000px){.mode-btn{font-size:8px;padding:0 8px}.top-actions{gap:7px}}
