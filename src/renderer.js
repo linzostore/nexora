@@ -219,3 +219,29 @@ document.addEventListener('keydown', async event => {
 if (window.nexora.getWindowState) window.nexora.getWindowState().then(state => {
   if (fullscreenBtn) fullscreenBtn.classList.toggle('active', state.fullscreen);
 });
+
+
+/* Android Play Store emulator launcher */
+async function refreshPlayStoreEmulators(){
+ const status=$('playStoreEmulatorStatus'),button=$('playStoreLaunchBtn');
+ if(!status||!button)return;
+ try{
+  const result=await window.nexora.getPlayStoreEmulators();
+  const found=result.found||[];
+  if(!found.length){status.textContent='No supported emulator detected. Install BlueStacks 5, LDPlayer, MEmu or NoxPlayer, then restart Nexora.';button.disabled=true;button.textContent='No emulator detected';return;}
+  status.textContent='Detected: '+found.map(item=>item.name).join(', ');
+  button.disabled=false;
+  button.textContent='▶ Launch '+found[0].name;
+  button.dataset.emulator=found[0].name;
+ }catch(error){status.textContent='Could not check installed emulators.';button.disabled=true;}
+}
+if($('playStoreLaunchBtn'))$('playStoreLaunchBtn').addEventListener('click',async()=>{
+ const button=$('playStoreLaunchBtn'),name=button.dataset.emulator;
+ if(!name)return;
+ button.disabled=true;
+ const result=await window.nexora.launchPlayStoreEmulator(name);
+ button.disabled=false;
+ if(result.ok)toast(name+' is starting. Open Play Store inside the emulator.');
+ else toast(result.error||'Could not start the emulator.');
+});
+refreshPlayStoreEmulators();
