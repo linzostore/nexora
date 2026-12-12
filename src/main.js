@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = require('el
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 
 let mainWindow;
 let updateInstallTimer;
@@ -147,6 +147,34 @@ app.whenReady().then(() => {
     const found = candidates.map(item => ({ name: item.name, executable: item.paths.find(file => fs.existsSync(file)), args: item.args })).filter(item => item.executable);
     return { supported: true, found: found.map(({ name }) => ({ name })) };
   });
+
+  ipcMain.handle('playstore:search-games', async (_, rawQuery) => {
+    const query = String(rawQuery || '').trim().slice(0, 100);
+    if (!query) return { ok: false, error: 'Enter a game name to search.' };
+    if (process.platform !== 'win32') return { ok: false, error: 'Play Store emulator search is supported on Windows.' };
+    const roots = [process.env['PROGRAMFILES'] || 'C:\\Program Files', process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', process.env.LOCALAPPDATA || ''].filter(Boolean);
+    const adbCandidates = roots.flatMap(root => [
+      path.join(root, 'BlueStacks_nxt', 'HD-Adb.exe'),
+      path.join(root, 'BlueStacks', 'HD-Adb.exe'),
+      path.join(root, 'LDPlayer9', 'adb.exe'),
+      path.join(root, 'LDPlayer', 'adb.exe'),
+      path.join(root, 'Microvirt', 'MEmu', 'adb.exe'),
+      path.join(root, 'Nox', 'bin', 'adb.exe')
+    ]);
+    const adb = adbCandidates.find(file => fs.existsSync(file));
+    if (!adb) return { ok: false, error: 'Could not find emulator ADB. Install or repair your Android emulator, then restart Nexora.' };
+    const run = (args) => new Promise((resolve, reject) => execFile(adb, args, { windowsHide: true, timeout: 12000 }, (error, stdout) => error ? reject(error) : resolve(stdout)));
+    try {
+      const devices = await run(['devices']);
+      const device = devices.split(/\r?\n/).find(line => /^emulator-\d+\s+device$/.test(line.trim()) || /^127\.0\.0\.1:\d+\s+device$/.test(line.trim()));
+      if (!device) return { ok: false, error: 'No running Android emulator found. Launch your emulator first, then search again.' };
+      const serial = device.trim().split(/\s+/)[0];
+      const uri = 'market://search?q=' + encodeURIComponent(query);
+      await run(['-s', serial, 'shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', uri]);
+      return { ok: true, query };
+    } catch (error) { return { ok: false, error: 'Could not open Play Store search. Make sure the emulator is running and Google Play is available.' }; }
+  });
+
   ipcMain.handle('playstore:launch-emulator', async (_, requestedName) => {
     if (process.platform !== 'win32') return { ok: false, error: 'Android emulators are supported from Nexora on Windows.' };
     const roots = [process.env['PROGRAMFILES'] || 'C:\\Program Files', process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', process.env.LOCALAPPDATA || ''].filter(Boolean);
