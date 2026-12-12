@@ -46,7 +46,91 @@ $('searchInput').addEventListener('input',event=>{
  bindCards();
 });
 document.querySelectorAll('[data-store]').forEach(button=>button.addEventListener('click',()=>window.nexora.openExternal(button.dataset.store)));
-(async()=>{const data=await window.nexora.getLibrary();games=data.games||[];render();const hour=new Date().getHours();if($('greeting'))$('greeting').textContent=hour<12?'GOOD MORNING':'WELCOME BACK';})();
+
+/* Automatic game discovery: Steam, Epic, Xbox apps and user-selected folders. */
+let detectedCandidates = [];
+function updateReviewCount() {
+  const selected = document.querySelectorAll('#detectedList input[type="checkbox"]:checked').length;
+  if ($('reviewCount')) $('reviewCount').textContent = selected + ' selected';
+}
+function showDetectedGames(items) {
+  detectedCandidates = items || [];
+  const list = $('detectedList');
+  if (!list) return;
+  list.innerHTML = detectedCandidates.length ? detectedCandidates.map((game, index) =>
+    '<label class="detected-row"><input type="checkbox" checked data-detected-index="' + index + '"><span class="detected-game-icon">✦</span><span class="detected-game-info"><b>' + safeName(game.name) + '</b><small>' + safeName(game.source) + ' · ' + safeName(game.path || 'Platform launch') + '</small></span><span class="detected-source">' + safeName(game.source) + '</span></label>'
+  ).join('') : '<div class="empty-panel"><h3>No new games found</h3><p>Try adding a custom game folder, or check that Steam and Epic games are installed.</p></div>';
+  $('reviewSummary').textContent = detectedCandidates.length + ' new game(s) found. Choose which ones to add.';
+  $('reviewOverlay').classList.remove('hidden');
+  updateReviewCount();
+  list.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener('change', updateReviewCount));
+}
+async function refreshScannerSettings() {
+  const settings = await window.nexora.getScannerSettings();
+  if ($('autoAddDetected')) $('autoAddDetected').checked = settings.autoAdd;
+  if ($('periodicScan')) $('periodicScan').checked = settings.periodic;
+  if ($('scanFoldersLabel')) $('scanFoldersLabel').textContent = settings.folders.length ? 'Custom folders: ' + settings.folders.join(' · ') : 'No custom folders selected';
+}
+async function scanGamesNow() {
+  const progress = $('scanProgress');
+  if (progress) progress.classList.remove('hidden');
+  if ($('scanStatus')) $('scanStatus').textContent = 'SCANNING…';
+  if ($('scanGames')) $('scanGames').disabled = true;
+  try {
+    const result = await window.nexora.scanGames();
+    games = (await window.nexora.getLibrary()).games || [];
+    render();
+    if (result.added) {
+      toast(result.added + ' game(s) automatically added.');
+      if ($('scanStatus')) $('scanStatus').textContent = result.added + ' GAMES AUTO-ADDED';
+    } else {
+      showDetectedGames(result.detected || []);
+      if ($('scanStatus')) $('scanStatus').textContent = (result.detected || []).length + ' NEW GAMES FOUND';
+    }
+    await refreshScannerSettings();
+  } catch (error) {
+    toast('Game scan failed: ' + error.message);
+    if ($('scanStatus')) $('scanStatus').textContent = 'SCAN FAILED';
+  } finally {
+    if ($('scanGames')) $('scanGames').disabled = false;
+    if (progress) setTimeout(() => progress.classList.add('hidden'), 900);
+  }
+}
+if ($('scanGames')) $('scanGames').addEventListener('click', scanGamesNow);
+if ($('addScanFolder')) $('addScanFolder').addEventListener('click', async () => {
+  const folders = await window.nexora.addScanFolder();
+  if (folders) { await refreshScannerSettings(); toast('Custom scan folder added.'); }
+});
+if ($('autoAddDetected')) $('autoAddDetected').addEventListener('change', async () => {
+  await window.nexora.setScannerOptions({ autoAdd: $('autoAddDetected').checked, periodic: $('periodicScan').checked });
+  toast($('autoAddDetected').checked ? 'New detections will be added automatically.' : 'Automatic adding is off.');
+});
+if ($('periodicScan')) $('periodicScan').addEventListener('change', async () => {
+  await window.nexora.setScannerOptions({ autoAdd: $('autoAddDetected').checked, periodic: $('periodicScan').checked });
+  toast($('periodicScan').checked ? 'Daily rescanning enabled.' : 'Daily rescanning disabled.');
+});
+function closeReview() { $('reviewOverlay').classList.add('hidden'); }
+if ($('closeReview')) $('closeReview').addEventListener('click', closeReview);
+if ($('cancelReview')) $('cancelReview').addEventListener('click', closeReview);
+if ($('addSelectedGames')) $('addSelectedGames').addEventListener('click', async () => {
+  const indexes = [...document.querySelectorAll('#detectedList input[type="checkbox"]:checked')].map(input => Number(input.dataset.detectedIndex));
+  const selected = indexes.map(index => detectedCandidates[index]).filter(Boolean);
+  const result = await window.nexora.addDetectedGames(selected);
+  games = result.library || [];
+  render(); closeReview();
+  toast(result.added + ' game(s) added to your library.');
+});
+if (window.nexora.onScanProgress) window.nexora.onScanProgress(progress => {
+  if ($('scanProgress')) $('scanProgress').classList.remove('hidden');
+  if ($('scanProgressFill')) $('scanProgressFill').style.width = progress.percent + '%';
+  if ($('scanProgressText')) $('scanProgressText').textContent = progress.stage;
+});
+if (window.nexora.onPeriodicScan) window.nexora.onPeriodicScan(() => {
+  toast('Daily game scan started.');
+  scanGamesNow();
+});
+
+(async()=>{const data=await window.nexora.getLibrary();games=data.games||[];render();await refreshScannerSettings();const hour=new Date().getHours();if($('greeting'))$('greeting').textContent=hour<12?'GOOD MORNING':'WELCOME BACK';})();
 if(window.nexora.onUpdateStatus)window.nexora.onUpdateStatus(status=>{
  if(status.type==='available')toast('Nexora update found — downloading in background…');
  if(status.type==='downloaded')toast('Nexora updated to v'+status.version+' — restarting…');
