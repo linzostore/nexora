@@ -34,7 +34,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -45,5 +47,16 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Nexora"
     }
-  }
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "linzostore",
+      "repo": "nexora",
+      "releaseType": "release"
+    }
+  ]
 }
