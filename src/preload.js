@@ -1,6 +1,14 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('nexora', {
   getLibrary: () => ipcRenderer.invoke('library:get'),
+  scanGames: () => ipcRenderer.invoke('scanner:scan'),
+  getScannerSettings: () => ipcRenderer.invoke('scanner:get-settings'),
+  addScanFolder: () => ipcRenderer.invoke('scanner:add-folder'),
+  removeScanFolder: folder => ipcRenderer.invoke('scanner:remove-folder', folder),
+  setScannerOptions: options => ipcRenderer.invoke('scanner:set-options', options),
+  addDetectedGames: games => ipcRenderer.invoke('scanner:add-detected', games),
+  onScanProgress: callback => ipcRenderer.on('scanner:progress', (_, progress) => callback(progress)),
+  onPeriodicScan: callback => ipcRenderer.on('scanner:periodic-reminder', () => callback()),
   addGame: () => ipcRenderer.invoke('game:add'),
   removeGame: id => ipcRenderer.invoke('game:remove', id),
   launchGame: id => ipcRenderer.invoke('game:launch', id),
