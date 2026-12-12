@@ -23,5 +23,6 @@ contextBridge.exposeInMainWorld('nexora', {
   onUpdateStatus: callback => ipcRenderer.on('app:update-status', (_, status) => callback(status)),
   getPlayStoreEmulators: () => ipcRenderer.invoke('playstore:emulator-status'),
   launchPlayStoreEmulator: name => ipcRenderer.invoke('playstore:launch-emulator', name),
+  searchPlayStoreGames: query => ipcRenderer.invoke('playstore:search-games', query),
   openExternal: url => ipcRenderer.invoke('app:open-external', url)
 });
