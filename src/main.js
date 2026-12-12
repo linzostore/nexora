@@ -18,6 +18,94 @@ function writeLibrary(data) {
   fs.writeFileSync(dataFile(), JSON.stringify(data, null, 2));
 }
 
+
+function canonicalPath(value) { return String(value || '').replace(/[\\/]+$/, '').toLowerCase(); }
+function gameKey(game) { return game.launcherId ? String(game.launcherId).toLowerCase() : canonicalPath(game.path || game.launchTarget || game.name); }
+function parseSteamLibraries() {
+  const roots = [];
+  const base = process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+  const vdf = path.join(base, 'Steam', 'steamapps', 'libraryfolders.vdf');
+  roots.push(path.join(base, 'Steam'));
+  try {
+    const text = fs.readFileSync(vdf, 'utf8');
+    for (const match of text.matchAll(/"path"\s*"([^"]+)"/g)) roots.push(match[1].replace(/\\\\/g, '\\'));
+  } catch {}
+  return [...new Set(roots)];
+}
+function scanSteam(found) {
+  for (const library of parseSteamLibraries()) {
+    const apps = path.join(library, 'steamapps');
+    let files = [];
+    try { files = fs.readdirSync(apps).filter(name => /^appmanifest_\d+\.acf$/i.test(name)); } catch { continue; }
+    for (const file of files) {
+      try {
+        const text = fs.readFileSync(path.join(apps, file), 'utf8');
+        const id = (text.match(/"appid"\s*"(\d+)"/i) || [])[1];
+        const name = (text.match(/"name"\s*"([^"]+)"/i) || [])[1];
+        const folder = (text.match(/"installdir"\s*"([^"]+)"/i) || [])[1];
+        if (!id || !name || !folder) continue;
+        const installPath = path.join(apps, 'common', folder);
+        if (!fs.existsSync(installPath)) continue;
+        found.push({ name, source: 'Steam', launcherId: 'steam:' + id, launchTarget: 'steam://rungameid/' + id, path: installPath });
+      } catch {}
+    }
+  }
+}
+function scanEpic(found) {
+  const root = path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests');
+  let files = [];
+  try { files = fs.readdirSync(root).filter(name => name.toLowerCase().endsWith('.item')); } catch { return; }
+  for (const file of files) {
+    try {
+      const item = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+      if (!item.InstallLocation || !fs.existsSync(item.InstallLocation)) continue;
+      const exe = item.LaunchExecutable ? path.resolve(item.InstallLocation, item.LaunchExecutable) : '';
+      found.push({ name: item.DisplayName || item.AppName || path.basename(item.InstallLocation), source: 'Epic Games', launcherId: 'epic:' + (item.AppName || file), path: exe && fs.existsSync(exe) ? exe : item.InstallLocation, launchTarget: item.AppName ? 'com.epicgames.launcher://apps/' + encodeURIComponent(item.AppName) + '?action=launch&silent=true' : '' });
+    } catch {}
+  }
+}
+function scanXbox(found) {
+  if (process.platform !== 'win32') return;
+  try {
+    const { execFileSync } = require('child_process');
+    const raw = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Get-StartApps | Select-Object Name,AppID | ConvertTo-Json -Compress'], { windowsHide: true, timeout: 12000, maxBuffer: 2 * 1024 * 1024 }).toString();
+    const apps = JSON.parse(raw || '[]');
+    for (const appEntry of (Array.isArray(apps) ? apps : [apps])) {
+      const name = String(appEntry.Name || '');
+      const appId = String(appEntry.AppID || '');
+      if (!appId || !/(xbox|game pass|minecraft|forza|halo|gaming)/i.test(name)) continue;
+      found.push({ name, source: 'Xbox / Microsoft', launcherId: 'xbox:' + appId, path: '', launchTarget: 'shell:AppsFolder\\' + appId });
+    }
+  } catch (error) { console.warn('[Nexora] Xbox app discovery unavailable:', error.message); }
+}
+function scanCustomFolders(folders, found) {
+  const visited = new Set();
+  const walk = (dir, depth) => {
+    const key = canonicalPath(dir);
+    if (visited.has(key) || depth > 3) return;
+    visited.add(key);
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isFile() && /\.exe$/i.test(entry.name)) {
+        found.push({ name: path.basename(entry.name, '.exe').replace(/[._-]/g, ' '), source: 'Custom folder', launcherId: '', path: full, launchTarget: full });
+      } else if (entry.isDirectory() && !/^(redist|redistributable|easyanticheat|battleye|crashreport|support|__redist)$/i.test(entry.name)) walk(full, depth + 1);
+    }
+  };
+  for (const folder of folders) walk(folder, 0);
+}
+function uniqueCandidates(candidates, library) {
+  const known = new Set((library.games || []).map(gameKey));
+  const output = new Map();
+  for (const candidate of candidates) {
+    const key = gameKey(candidate);
+    if (!key || known.has(key) || output.has(key)) continue;
+    output.set(key, { ...candidate, id: 'detected-' + Buffer.from(key).toString('hex').slice(0, 24) });
+  }
+  return [...output.values()];
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1480, height: 940, minWidth: 1080, minHeight: 720,
@@ -42,6 +130,50 @@ function createWindow() {
 
 app.whenReady().then(() => {
   ipcMain.handle('library:get', () => readLibrary());
+  ipcMain.handle('scanner:get-settings', () => {
+    const data = readLibrary();
+    return { folders: data.scanFolders || [], autoAdd: Boolean(data.autoAddDetected), periodic: Boolean(data.periodicScan) };
+  });
+  ipcMain.handle('scanner:add-folder', async () => {
+    const result = await dialog.showOpenDialog(mainWindow, { title: 'Choose a game folder to scan', properties: ['openDirectory', 'createDirectory'] });
+    if (result.canceled || !result.filePaths[0]) return null;
+    const data = readLibrary(); data.scanFolders = [...new Set([...(data.scanFolders || []), result.filePaths[0]])]; writeLibrary(data);
+    return data.scanFolders;
+  });
+  ipcMain.handle('scanner:remove-folder', (_, folder) => {
+    const data = readLibrary(); data.scanFolders = (data.scanFolders || []).filter(item => canonicalPath(item) !== canonicalPath(folder)); writeLibrary(data); return data.scanFolders;
+  });
+  ipcMain.handle('scanner:set-options', (_, options) => {
+    const data = readLibrary(); data.autoAddDetected = Boolean(options.autoAdd); data.periodicScan = Boolean(options.periodic); writeLibrary(data);
+    return { autoAdd: data.autoAddDetected, periodic: data.periodicScan };
+  });
+  ipcMain.handle('scanner:scan', async () => {
+    const data = readLibrary(); const candidates = [];
+    const progress = (stage, percent) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('scanner:progress', { stage, percent }); };
+    progress('Checking Steam libraries…', 10); scanSteam(candidates);
+    progress('Checking Epic Games manifests…', 38); scanEpic(candidates);
+    progress('Checking Xbox and Microsoft apps…', 62); scanXbox(candidates);
+    progress('Scanning selected folders…', 78); scanCustomFolders(data.scanFolders || [], candidates);
+    progress('Preparing review list…', 95);
+    const detected = uniqueCandidates(candidates, data);
+    if (data.autoAddDetected && detected.length) {
+      data.games = data.games || [];
+      for (const item of detected) data.games.push({ id: Date.now().toString() + Math.random().toString(36).slice(2, 7), name: item.name, path: item.path || item.launchTarget, launchTarget: item.launchTarget, launcherId: item.launcherId, source: item.source, addedAt: new Date().toISOString(), hours: 0 });
+      writeLibrary(data);
+    }
+    progress('Scan complete', 100);
+    return { detected: data.autoAddDetected ? [] : detected, added: data.autoAddDetected ? detected.length : 0, library: data.games || [] };
+  });
+  ipcMain.handle('scanner:add-detected', (_, selected) => {
+    const data = readLibrary(); data.games = data.games || [];
+    const existing = new Set(data.games.map(gameKey)); let added = 0;
+    for (const item of (Array.isArray(selected) ? selected : [])) {
+      const key = gameKey(item); if (!key || existing.has(key)) continue;
+      data.games.push({ id: Date.now().toString() + Math.random().toString(36).slice(2, 7), name: String(item.name || 'Game'), path: item.path || item.launchTarget || '', launchTarget: item.launchTarget || item.path || '', launcherId: item.launcherId || '', source: item.source || 'Detected', addedAt: new Date().toISOString(), hours: 0 });
+      existing.add(key); added++;
+    }
+    writeLibrary(data); return { added, library: data.games };
+  });
   ipcMain.handle('game:add', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'Choose a game executable', properties: ['openFile'],
@@ -49,8 +181,8 @@ app.whenReady().then(() => {
     });
     if (result.canceled || !result.filePaths[0]) return null;
     const filePath = result.filePaths[0];
-    const data = readLibrary();
-    const existing = data.games.find(g => g.path.toLowerCase() === filePath.toLowerCase());
+    const data = readLibrary(); data.games = data.games || [];
+    const existing = data.games.find(g => canonicalPath(g.path) === canonicalPath(filePath));
     if (existing) return existing;
     const game = { id: Date.now().toString(), name: path.basename(filePath, '.exe').replace(/[._-]/g, ' '), path: filePath, addedAt: new Date().toISOString(), hours: 0 };
     data.games.push(game); writeLibrary(data); return game;
@@ -61,9 +193,15 @@ app.whenReady().then(() => {
   ipcMain.handle('game:launch', async (_, id) => {
     const game = readLibrary().games.find(g => g.id === id);
     if (!game) return { ok: false, error: 'Game not found in your library.' };
-    if (!fs.existsSync(game.path)) return { ok: false, error: 'The game file could not be found. Remove it and add it again.' };
+    const target = game.launchTarget || game.path;
+    if (!target) return { ok: false, error: 'No launch target is saved for this game.' };
+    if (/^(steam:|com\.epicgames\.launcher:|shell:)/i.test(target)) {
+      try { await shell.openExternal(target); return { ok: true }; }
+      catch (error) { return { ok: false, error: error.message }; }
+    }
+    if (!fs.existsSync(target)) return { ok: false, error: 'The game file could not be found. Remove it and add it again.' };
     try {
-      const child = spawn(game.path, [], { cwd: path.dirname(game.path), detached: true, stdio: 'ignore' });
+      const child = spawn(target, [], { cwd: path.dirname(target), detached: true, stdio: 'ignore', windowsHide: false });
       child.unref(); return { ok: true };
     } catch (error) { return { ok: false, error: error.message }; }
   });
