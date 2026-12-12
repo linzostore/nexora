@@ -1,56 +1,70 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self';">
-  <title>Nexora</title><link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self';">
+<title>Nexora</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="app-shell">
-  <aside class="rail">
+  <aside class="sidebar">
     <div class="brand"><img src="../assets/nexora.svg" alt="Nexora"><span>NEXORA</span></div>
-    <nav>
-      <button class="nav active" data-view="home" title="Home"><span>⌂</span></button>
-      <button class="nav" data-view="library" title="Library"><span>▣</span></button>
-      <button class="nav" data-view="downloads" title="Downloads"><span>⇩</span></button>
-      <button class="nav" data-view="stats" title="Statistics"><span>◷</span></button>
+    <nav class="primary-nav">
+      <button class="nav active" data-view="home"><span>⌂</span>My Dashboard</button>
+      <button class="nav" data-view="library"><span>▣</span>Game Library</button>
+      <button class="nav" data-view="store"><span>◇</span>Explore Store</button>
+      <button class="nav" data-view="purchased"><span>♧</span>Purchased</button>
+      <button class="nav" data-view="friends"><span>♙</span>Friends</button>
+      <button class="nav" data-view="payments"><span>▤</span>Payments</button>
+      <button class="nav" data-view="notifications"><span>♧</span>Notifications</button>
     </nav>
-    <button class="rail-add" id="railAdd" title="Add a game">＋</button>
-    <div class="rail-bottom"><button class="nav" id="settingsBtn" title="Settings"><span>⚙</span></button><div class="avatar">N</div></div>
+    <div class="online-block"><div class="online-title">YOUR LIBRARY <button id="railAdd" title="Add a game">＋</button></div><div id="sideLibrary" class="side-library"><span class="muted">Your games appear here</span></div></div>
+    <div class="sidebar-bottom"><button class="nav" id="settingsBtn"><span>⚙</span>Settings</button><div class="user-mini"><div class="avatar">N</div><div><b>Player</b><small>Nexora account</small></div><button id="logoutBtn" title="Log out">↗</button></div></div>
   </aside>
   <main class="main">
     <header class="topbar">
-      <div><div class="eyebrow" id="greeting">YOUR GAMING SPACE</div><h1 id="pageTitle">Good evening, <b>Player</b></h1></div>
-      <div class="top-actions"><label class="search">⌕ <input id="searchInput" placeholder="Search your games..."></label><button class="icon-btn" title="Notifications">♧<i></i></button><div class="profile"><div class="profile-pic">N</div><span>Player</span><small>⌄</small></div></div>
+      <label class="search">⌕ <input id="searchInput" placeholder="Search your games..."></label>
+      <div class="top-actions"><button class="icon-btn" id="notificationBtn" title="Notifications">♧<i></i></button><div class="profile"><div class="profile-pic">N</div><span>Player</span><small>⌄</small></div><button class="icon-btn" id="settingsTop" title="Settings">⚙</button></div>
     </header>
     <section class="content" id="homeView">
-      <div class="hero">
-        <div class="hero-copy"><div class="pill"><span class="pulse"></span> YOUR PERSONAL GAME HUB</div><h2>Play more.<br><em>Explore everything.</em></h2><p>Your games, all in one place. Build your library and jump straight into the action.</p><button class="primary" id="heroAdd">＋ &nbsp; Add your first game</button></div>
-        <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-logo"><img src="../assets/nexora.svg" alt=""></div><div class="hero-caption">THE NEXT LEVEL<br><b>STARTS HERE</b></div></div>
-        <div class="hero-index">NEXORA / 001</div>
+      <div class="welcome-row"><div><div class="eyebrow" id="greeting">WELCOME BACK</div><h1 id="pageTitle">Your gaming universe.</h1><p class="subcopy">Everything you play, in one place.</p></div><button class="primary" id="heroAdd">＋ Add a game</button></div>
+      <div class="dashboard-layout">
+        <div class="main-column">
+          <article class="hero">
+            <div class="hero-bg-orb"></div><div class="hero-copy"><span class="pill"><span class="pulse"></span> FEATURED EXPERIENCE</span><h2>Enter your<br><em>next adventure.</em></h2><p>Discover new worlds, keep your PC games together and launch your favorites in one click.</p><button class="primary" data-view="store">Explore games <b>↗</b></button></div>
+            <div class="hero-art"><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div><div class="hero-n">N</div><span class="hero-caption">NEXORA / PLAY WITHOUT LIMITS</span></div>
+          </article>
+          <div class="section-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Recently added</h2></div><button class="text-btn" data-view="library">View library →</button></div>
+          <div class="game-grid" id="recentGames"></div>
+          <div class="section-heading"><div><div class="eyebrow">HAND-PICKED FOR YOU</div><h2>You might also like</h2></div><button class="text-btn" data-view="store">Explore store →</button></div>
+          <div class="recommend-grid">
+            <article class="recommend-card rec-minecraft"><div class="rec-art">M</div><div class="rec-meta"><span>SANDBOX</span><b>Minecraft</b><small>Build a world of your own.</small><button data-store="https://www.minecraft.net/download">Explore ↗</button></div></article>
+            <article class="recommend-card rec-cs"><div class="rec-art">CS<span>2</span></div><div class="rec-meta"><span>TACTICAL FPS</span><b>Counter-Strike 2</b><small>Play free on Steam.</small><button data-store="https://store.steampowered.com/app/730/CounterStrike_2/">Explore ↗</button></div></article>
+            <article class="recommend-card rec-valorant"><div class="rec-art">V</div><div class="rec-meta"><span>TACTICAL FPS</span><b>VALORANT</b><small>Precision meets ability.</small><button data-store="https://playvalorant.com/">Explore ↗</button></div></article>
+            <article class="recommend-card rec-apex"><div class="rec-art">A</div><div class="rec-meta"><span>BATTLE ROYALE</span><b>Apex Legends</b><small>Squad up and compete.</small><button data-store="https://store.steampowered.com/app/1172470/Apex_Legends/">Explore ↗</button></div></article>
+          </div>
+        </div>
+        <aside class="right-column">
+          <div class="side-panel"><div class="panel-title"><div><div class="eyebrow">READY TO PLAY</div><h3>In your library</h3></div><button class="text-btn" data-view="library">See all</button></div><div id="sideGameList" class="side-game-list"><div class="side-empty">Add games to see them here.</div></div></div>
+          <div class="side-panel stat-panel"><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h3>Your statistics</h3><div class="stat-ring"><div><strong id="gameCount">0</strong><small>GAMES</small></div></div><div class="stat-list"><div><span>In your library</span><b id="statLibrary">0</b></div><div><span>Ready to play</span><b id="statReady">0</b></div></div></div>
+          <div class="side-panel quick-panel"><div class="eyebrow">QUICK ACTIONS</div><button id="quickAdd">＋ Add a PC game</button><button id="quickFolder">▣ Open game data folder</button></div>
+        </aside>
       </div>
-      <div class="section-heading"><div><div class="eyebrow">READY WHEN YOU ARE</div><h2>Recently added</h2></div><button class="text-btn" data-view="library">View library <span>→</span></button></div>
-      <div class="game-grid" id="recentGames"></div>
-      <div class="section-heading"><div><div class="eyebrow">DISCOVER YOUR NEXT ADVENTURE</div><h2>Featured games</h2></div><span class="text-btn">Explore games</span></div>
-      <div class="featured-grid">
-        <article class="featured-card minecraft-card">
-          <div class="featured-art minecraft-art"><span class="pixel-mark">M</span></div>
-          <div class="featured-info"><span class="game-tag">SANDBOX · PC</span><h3>Minecraft</h3><p>Build, explore and create your own world.</p><button class="play-btn" data-store="https://www.minecraft.net/download">GET MINECRAFT ↗</button></div>
-        </article>
-        <article class="featured-card cs-card">
-          <div class="featured-art cs-art"><span class="cs-mark">CS<span>2</span></span></div>
-          <div class="featured-info"><span class="game-tag">TACTICAL FPS · PC</span><h3>Counter-Strike 2</h3><p>Play the next chapter of the classic competitive shooter.</p><button class="play-btn" data-store="https://store.steampowered.com/app/730/CounterStrike_2/">GET ON STEAM ↗</button></div>
-        </article>
-      </div>
-      <div class="lower-grid">
-        <div class="panel downloads-panel"><div class="panel-head"><div><div class="eyebrow">YOUR ACTIVITY</div><h3>Downloads</h3></div><span class="panel-icon">⇩</span></div><div class="empty-line"><div class="empty-icon">⇩</div><div><b>Nothing downloading</b><small>Your downloads will appear here.</small></div><span class="status">ALL CLEAR</span></div></div>
-        <div class="panel stat-panel"><div class="panel-head"><div><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h3>Your statistics</h3></div><span class="panel-icon">↗</span></div><div class="stat-content"><div class="stat-ring"><div><strong id="gameCount">0</strong><small>GAMES</small></div></div><div class="stat-list"><div><span class="dot pink"></span><span>In your library</span><b id="statLibrary">0</b></div><div><span class="dot purple"></span><span>Ready to play</span><b id="statReady">0</b></div></div></div></div>
-      </div>
+      <footer><span>✦ NEXORA</span><span>YOUR GAMES. YOUR SPACE.</span><span>VERSION 1.0.0</span></footer>
     </section>
-    <section class="content hidden" id="libraryView"><div class="section-heading library-heading"><div><div class="eyebrow">ALL YOUR FAVORITES</div><h2>Game library</h2><p class="subcopy">Your collection, ready for the next adventure.</p></div><button class="primary" id="libraryAdd">＋ Add a game</button></div><div class="library-toolbar"><span id="libraryCount">0 GAMES</span><span>LOCAL PC LIBRARY</span></div><div class="game-grid library-grid" id="allGames"></div></section>
-    <section class="content hidden" id="downloadsView"><div class="section-heading"><div><div class="eyebrow">DOWNLOAD MANAGER</div><h2>Downloads</h2><p class="subcopy">Keep track of what's being installed.</p></div></div><div class="panel empty-state"><div class="empty-icon large">⇩</div><h3>No active downloads</h3><p>When downloads are available, you'll see their progress here.</p></div></section>
-    <section class="content hidden" id="statsView"><div class="section-heading"><div><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h2>Statistics</h2><p class="subcopy">A little overview of your Nexora library.</p></div></div><div class="stats-cards"><div class="panel metric"><span>GAMES IN LIBRARY</span><b id="bigGameCount">0</b><small>Added to this PC</small></div><div class="panel metric"><span>READY TO PLAY</span><b id="bigReady">0</b><small>Available game files</small></div></div></section>
-    <footer><span>✦ NEXORA</span><span>MADE FOR YOUR NEXT ADVENTURE</span><span>VERSION 1.0.0</span></footer>
+    <section class="content hidden" id="libraryView"><div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h1>Game library</h1><p class="subcopy">All your installed PC games, ready when you are.</p></div><button class="primary" id="libraryAdd">＋ Add a game</button></div><div class="toolbar"><span id="libraryCount">0 GAMES</span><span>LOCAL PC LIBRARY</span></div><div class="game-grid library-grid" id="allGames"></div></section>
+    <section class="content hidden" id="downloadsView"><div class="page-heading"><div><div class="eyebrow">DOWNLOAD MANAGER</div><h1>Downloads</h1><p class="subcopy">Download activity from Nexora will appear here.</p></div></div><div class="empty-panel"><div class="empty-symbol">⇩</div><h3>No active downloads</h3><p>Nexora currently opens official game store pages. Downloads are managed by each game platform.</p></div></section>
+    <section class="content hidden" id="statsView"><div class="page-heading"><div><div class="eyebrow">YOUR GAMING SNAPSHOT</div><h1>Statistics</h1><p class="subcopy">A quick look at your local game collection.</p></div></div><div class="stats-cards"><div class="metric"><span>GAMES IN LIBRARY</span><b id="bigGameCount">0</b></div><div class="metric"><span>READY TO PLAY</span><b id="bigReady">0</b></div></div></section>
+    <section class="content hidden" id="storeView"><div class="page-heading"><div><div class="eyebrow">DISCOVER SOMETHING NEW</div><h1>Explore store</h1><p class="subcopy">Find games and open their official store pages.</p></div></div><div class="store-grid">
+      <article class="store-card rec-minecraft"><div class="store-art">M</div><div><span>SANDBOX</span><h3>Minecraft</h3><p>Build, explore and create your own world.</p><button data-store="https://www.minecraft.net/download">Official download ↗</button></div></article>
+      <article class="store-card rec-cs"><div class="store-art">CS<span>2</span></div><div><span>TACTICAL FPS</span><h3>Counter-Strike 2</h3><p>Competitive tactical action, free on Steam.</p><button data-store="https://store.steampowered.com/app/730/CounterStrike_2/">Open Steam ↗</button></div></article>
+      <article class="store-card rec-valorant"><div class="store-art">V</div><div><span>TACTICAL FPS</span><h3>VALORANT</h3><p>Character-based tactical shooter.</p><button data-store="https://playvalorant.com/">Official website ↗</button></div></article>
+      <article class="store-card rec-apex"><div class="store-art">A</div><div><span>BATTLE ROYALE</span><h3>Apex Legends</h3><p>Hero shooter battle royale.</p><button data-store="https://store.steampowered.com/app/1172470/Apex_Legends/">Open Steam ↗</button></div></article>
+    </div></section>
+    <section class="content hidden" id="purchasedView"><div class="page-heading"><div><div class="eyebrow">YOUR PURCHASES</div><h1>Purchased</h1><p class="subcopy">Purchases remain managed by the official stores you use.</p></div></div><div class="empty-panel"><div class="empty-symbol">◇</div><h3>No linked store purchases</h3><p>Steam, Xbox and Epic purchase syncing is not connected yet.</p></div></section>
+    <section class="content hidden" id="friendsView"><div class="page-heading"><div><div class="eyebrow">PLAY TOGETHER</div><h1>Friends</h1><p class="subcopy">Your gaming social space.</p></div></div><div class="empty-panel"><div class="empty-symbol">♙</div><h3>Friends is coming soon</h3><p>Online friends and presence need a Nexora account service.</p></div></section>
+    <section class="content hidden" id="paymentsView"><div class="page-heading"><div><div class="eyebrow">ACCOUNT & BILLING</div><h1>Payments</h1><p class="subcopy">Nexora does not process game purchases.</p></div></div><div class="empty-panel"><div class="empty-symbol">▤</div><h3>No payments in Nexora</h3><p>Buy games securely through their official stores.</p></div></section>
+    <section class="content hidden" id="notificationsView"><div class="page-heading"><div><div class="eyebrow">WHAT'S NEW</div><h1>Notifications</h1><p class="subcopy">Updates and launcher messages.</p></div></div><div class="empty-panel"><div class="empty-symbol">♧</div><h3>You're all caught up</h3><p>Important Nexora update notifications will appear here and in Windows.</p></div></section>
   </main>
 </div>
 <div class="toast" id="toast"></div>
