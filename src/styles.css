@@ -60,3 +60,93 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;back
 .download-preview{max-width:850px;border:1px solid #d78bff2b;border-radius:14px;padding:20px;background:linear-gradient(145deg,#25102fe8,#110d1dde);box-shadow:0 18px 50px #0005}.download-head,.download-foot{display:flex;justify-content:space-between;align-items:center}.download-head h3{font:600 17px 'Space Grotesk';margin:5px 0 16px}.download-state{font-size:8px;color:#69e5a5;letter-spacing:1px}.download-game{display:flex;align-items:center;gap:12px;margin-bottom:13px}.download-cover{width:43px;height:43px;border-radius:10px;background:linear-gradient(135deg,#9855e8,#df5aa8);display:grid;place-items:center;font:700 19px 'Space Grotesk'}.download-info{flex:1;min-width:0}.download-info b,.download-info small{display:block}.download-info b{font-size:11px}.download-info small{font-size:8px;color:#9b91a5;margin-top:4px}.download-percent{font:700 15px 'Space Grotesk';color:#dcb7ff}.download-track{height:7px}.download-track i{width:68%;background:linear-gradient(90deg,#8f5cf2,#ed6cba,#63dfa1);background-size:200% 100%;animation:downloadFlow 2s linear infinite}@keyframes downloadFlow{to{background-position:200% 0}}.download-foot{font-size:8px;color:#a49aae;margin:9px 0 14px}.download-preview .secondary{font-size:9px}
 .profile-edit-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#08040edb;backdrop-filter:blur(12px);padding:20px}.profile-edit-overlay.hidden{display:none}.profile-edit-dialog{width:min(390px,100%);padding:24px;border:1px solid #d78bff55;border-radius:15px;background:#1a1025;box-shadow:0 25px 80px #0009}.profile-edit-dialog h2{font:700 21px 'Space Grotesk';margin:8px 0 18px}.profile-edit-dialog label{display:block;font-size:9px;color:#c2b3d0;margin:12px 0}.profile-edit-dialog input{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #ffffff1e;border-radius:8px;background:#ffffff0b;color:white;outline:0}.profile-edit-dialog input:focus{border-color:#b57af1}.profile-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 @media(max-width:1180px){.player-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.player-dashboard{grid-template-columns:1fr}.player-card,.activity-card,.rank-card,.quests-card{min-height:unset}}
+
+
+/* NEXORA CYBERPUNK UI — neon city / high-contrast arcade theme */
+:root{
+  --bg:#070611;--panel:#100c20;--panel2:#17102b;--line:#ff4fc51f;
+  --muted:#a39ab8;--text:#f7f3ff;--purple:#b65cff;--pink:#ff3ea5;
+  --cyan:#43e8ff;--green:#5bf0a5;--neon-cyan:#43e8ff;--neon-pink:#ff3ea5;
+}
+html,body{background-color:#070611;color:#f7f3ff}
+body{background-image:linear-gradient(180deg,#08051155,#0805119c),url('../assets/spiderverse-bg.jpg');background-position:center top;background-size:cover;background-attachment:fixed}
+body:before{background:linear-gradient(90deg,#070611e8 0%,#10051cc4 48%,#070611df 100%),linear-gradient(0deg,#070611 0%,transparent 62%);backdrop-filter:saturate(1.45) contrast(1.05)}
+body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,#ff4fc50c 4px,transparent 5px);mix-blend-mode:screen;animation:cyberScan 12s linear infinite}
+@keyframes cyberScan{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.ambient-one{background:#8d2cff;opacity:.3;filter:blur(100px)}
+.ambient-two{background:#ff168f;opacity:.22;filter:blur(105px)}
+.window-titlebar{background:#090512ed;border-bottom:1px solid #ff3ea533;box-shadow:0 3px 22px #ff2d9b12}
+.titlebar-brand img,.brand img{filter:drop-shadow(0 0 9px #b65cffaa) drop-shadow(0 0 18px #ff3ea544)}
+.titlebar-brand span,.brand b{color:#fff;text-shadow:0 0 14px #bd64ff65}
+.sidebar{background:linear-gradient(180deg,#10091deF,#080711f2);border-right:1px solid #ff3ea52c;box-shadow:10px 0 38px #0005}
+.brand{padding-bottom:30px}
+.nav-caption{color:#8d7fa6}
+.nav{color:#b9afc9;border-radius:7px;transition:background .2s,border-color .2s,transform .2s}
+.nav:hover{background:#ff3ea511;border-color:#ff3ea52b;color:#fff;transform:translateX(2px)}
+.nav.active{background:linear-gradient(90deg,#b43dff2c,#ff3ea514);border:1px solid #b65cff66;box-shadow:inset 3px 0 #ff3ea5,0 0 20px #a43cff1c;color:#fff}
+.nav.active span{color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+.online-dot,.green-dot,.status-dot,.player-online i,.activity-live i{background:var(--green);box-shadow:0 0 12px #5bf0a5}
+.side-library{scrollbar-color:#ff3ea5 #ffffff0a}
+.side-library::-webkit-scrollbar-thumb{background:linear-gradient(#43e8ff,#b65cff,#ff3ea5)}
+.side-game:hover{background:#43e8ff12;box-shadow:inset 2px 0 var(--cyan)}
+.topbar{background:#0b0717e8;border-bottom:1px solid #43e8ff28;box-shadow:0 8px 30px #0004}
+.breadcrumbs span{color:#43e8ff}
+.search{background:#0b071bcc;border:1px solid #a65cff44;box-shadow:inset 0 0 18px #a65cff0b}
+.search:focus-within{border-color:#43e8ff;box-shadow:0 0 0 2px #43e8ff18,0 0 22px #43e8ff1c}
+.search input{color:#fff}
+.search kbd{border-color:#43e8ff44;color:#43e8ff}
+.mode-btn,.icon-btn,.profile{background:#120b20;border:1px solid #b65cff44;color:#e9dfff}
+.mode-btn:hover,.mode-btn.active,.icon-btn:hover,.profile:hover{border-color:#43e8ff;background:#43e8ff12;box-shadow:0 0 17px #43e8ff20;color:#fff}
+.profile-pic,.avatar{background:linear-gradient(135deg,#9c42ff,#ff3ea5);box-shadow:0 0 16px #bd50ff55}
+.content{position:relative;z-index:1}
+.eyebrow,.panel-kicker{color:#43e8ff;text-shadow:0 0 12px #43e8ff40}
+.welcome-row h1,.page-heading h1,.section-heading h2{ text-shadow:0 0 24px #a34cff25}
+.welcome-row h1 em,.hero h2 em{background:linear-gradient(90deg,#43e8ff 0%,#bd5cff 48%,#ff55aa 100%);background-clip:text}
+.primary{background:linear-gradient(105deg,#8c36f5,#e32d9c);border:1px solid #ff79ca77;box-shadow:0 0 22px #c13bff30,inset 0 0 12px #ffffff12}
+.primary:hover{box-shadow:0 0 28px #e13bff65;filter:brightness(1.12)}
+.secondary,.scan-btn{background:#120b20;border:1px solid #43e8ff42;color:#dffaff}
+.secondary:hover,.scan-btn:hover{border-color:#43e8ff;background:#43e8ff12;box-shadow:0 0 17px #43e8ff1a}
+.hero{border:1px solid #ff3ea55a;background:linear-gradient(115deg,#140a23f2,#170b25d9 55%,#090b1be8);box-shadow:0 18px 60px #0008,0 0 34px #b13dff19,inset 0 0 35px #ff3ea50a}
+.hero:before{background:radial-gradient(ellipse at 75% 42%,#ff3ea53a,transparent 38%),radial-gradient(ellipse at 55% 80%,#43e8ff1a,transparent 42%),linear-gradient(90deg,#11091f 0%,transparent 78%)}
+.hero:after{height:2px;background:linear-gradient(90deg,transparent,#43e8ff,#ff3ea5,transparent);box-shadow:0 0 15px #ff3ea5}
+.hero-logo{filter:drop-shadow(0 0 15px #43e8ff99) drop-shadow(0 0 38px #ff3ea577)}
+.visual-orbit{border-color:#43e8ff77;box-shadow:0 0 28px #43e8ff20}
+.orbit-b{border-color:#ff3ea566}
+.visual-glow{background:#c02cff40}
+.visual-chip{border-color:#ff3ea555;background:#170b24;color:#ffd9f2;box-shadow:0 0 18px #ff3ea522}
+.pill{border-color:#43e8ff55;background:#43e8ff12;color:#bff8ff}
+.pulse{background:#5bf0a5;box-shadow:0 0 12px #5bf0a5}
+.hero-bottom{background:#080611c9;border-color:#43e8ff22;color:#a69ab8}
+.game-card,.recommend-card{background:linear-gradient(145deg,#170d27f2,#0d0b19f2);border:1px solid #a65cff38;box-shadow:0 10px 30px #0004}
+.game-card:before{background:#ff3ea526}
+.game-card:hover{border-color:#43e8ff88;box-shadow:0 14px 34px #0007,0 0 22px #43e8ff19}
+.game-mark,.mini-cover,.rec-art,.store-art{box-shadow:0 0 18px #a64cff26}
+.play-btn{background:linear-gradient(100deg,#8738e8,#d9349d);box-shadow:0 0 15px #bb43ff30}
+.play-btn:hover{background:linear-gradient(100deg,#a64cff,#f24cac)}
+.text-btn,.rec-meta button,.store-card button{color:#43e8ff}
+.dashboard-panel,.player-card,.activity-card,.rank-card,.quests-card,.download-panel,.download-preview{
+  background:linear-gradient(145deg,#1b0d2ceF,#0b0a18ed);
+  border:1px solid #c15cff3b;
+  box-shadow:0 14px 38px #0006,0 0 24px #a83cff12,inset 0 1px #ffffff0b;
+  backdrop-filter:blur(18px);
+}
+.dashboard-panel:hover,.player-card:hover,.activity-card:hover,.rank-card:hover,.quests-card:hover{border-color:#43e8ff66;box-shadow:0 16px 42px #0007,0 0 25px #43e8ff16}
+.player-avatar{border-color:#ff63c477;box-shadow:0 0 20px #d84aff55}
+.player-stats b,.player-level b,.rank-score b{color:#e7d5ff;text-shadow:0 0 14px #b65cff4f}
+.profile-edit-btn{border:1px solid #43e8ff44;background:#43e8ff0d;color:#aaf6ff}
+.profile-edit-btn:hover{background:#43e8ff19;border-color:#43e8ff}
+.quest-count,.rank-season{color:#7af4b5;border-color:#5bf0a544;background:#5bf0a50c}
+.quest-icon,.activity-icon,.rank-emblem{background:#b65cff24;color:#e2c1ff}
+.quest-track i{background:linear-gradient(90deg,#48d997,#b7ff8c);box-shadow:0 0 10px #5bf0a577}
+.rank-you{border-color:#43e8ff35;background:#43e8ff0a}
+.rank-number,.rank-you strong{color:#73f3ff}
+.activity-row{border-color:#ffffff12}
+.activity-copy small,.activity-time,.rank-note,.quest-row small{color:#a59ab4}
+.download-track i{background:linear-gradient(90deg,#43e8ff,#b65cff,#ff3ea5);background-size:200% 100%;box-shadow:0 0 16px #bd50ff88}
+.download-heading>strong,.download-percent{color:#43e8ff;text-shadow:0 0 12px #43e8ff55}
+.profile-edit-overlay{background:#05030bdc}
+.profile-edit-dialog{background:linear-gradient(145deg,#21102f,#0e0a1b);border-color:#ff3ea566;box-shadow:0 25px 90px #000d,0 0 35px #a83cff20}
+.profile-edit-dialog input{background:#090712;border-color:#b65cff44}
+.profile-edit-dialog input:focus{border-color:#43e8ff;box-shadow:0 0 14px #43e8ff22}
+footer{border-top:1px solid #43e8ff1a}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
