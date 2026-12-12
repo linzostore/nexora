@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 let games = [];
 let activeView = 'home';
 const icons = ['✦','◈','✧','⬡','❖','✺'];
-const titles = {home:'Your gaming universe.',library:'Game library',downloads:'Downloads',stats:'Gaming statistics',store:'Explore store',purchased:'Purchased games',friends:'Friends',payments:'Payments',notifications:'Notifications'};
+const titles = {home:'Home',library:'My library',downloads:'Downloads',stats:'Playtime & stats',store:'Discover games',purchased:'Purchased games',friends:'Friends',payments:'Payments',notifications:'Notifications'};
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800);}
 function safeName(name){return String(name||'Untitled game').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replaceAll(String.fromCharCode(34),'&quot;').replace(/'/g,'&#39;');}
 function card(game){
@@ -35,7 +35,8 @@ function showView(view){
 }
 document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>showView(btn.dataset.view)));
 ['railAdd','heroAdd','libraryAdd','quickAdd'].forEach(id=>{if($(id))$(id).addEventListener('click',addGame);});
-['settingsBtn','settingsTop','quickFolder'].forEach(id=>{if($(id))$(id).addEventListener('click',()=>{window.nexora.openDataFolder();toast('Opening Nexora data folder…');});});
+['settingsBtn','settingsTop'].forEach(id=>{if($(id))$(id).addEventListener('click',async()=>{const result=await window.nexora.checkForUpdates();toast(result.ok?'Checking for Nexora updates…':(result.message||'Update check is unavailable in this build.'));});});
+if($('quickFolder'))$('quickFolder').addEventListener('click',()=>{window.nexora.openDataFolder();toast('Opening Nexora data folder…');});
 if($('notificationBtn'))$('notificationBtn').addEventListener('click',()=>showView('notifications'));
 if($('logoutBtn'))$('logoutBtn').addEventListener('click',()=>toast('Nexora local profile is active.'));
 $('searchInput').addEventListener('input',event=>{
@@ -46,6 +47,8 @@ $('searchInput').addEventListener('input',event=>{
  bindCards();
 });
 document.querySelectorAll('[data-store]').forEach(button=>button.addEventListener('click',()=>window.nexora.openExternal(button.dataset.store)));
+// Keyboard shortcuts for quick navigation and library search.
+document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();$('searchInput')?.focus();}if((event.ctrlKey||event.metaKey)&&event.shiftKey&&event.key.toLowerCase()==='g'){event.preventDefault();showView('library');scanGamesNow();}});
 
 /* Automatic game discovery: Steam, Epic, Xbox apps and user-selected folders. */
 let detectedCandidates = [];
