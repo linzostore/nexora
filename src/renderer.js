@@ -245,3 +245,20 @@ if($('playStoreLaunchBtn'))$('playStoreLaunchBtn').addEventListener('click',asyn
  else toast(result.error||'Could not start the emulator.');
 });
 refreshPlayStoreEmulators();
+
+
+/* Search Google Play games inside the active Android emulator */
+const playStoreSearchForm=$('playStoreSearchForm');
+if(playStoreSearchForm)playStoreSearchForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const input=$('playStoreSearchInput'),button=$('playStoreSearchButton'),status=$('playStoreSearchStatus');
+ const query=input?.value.trim();
+ if(!query){status.textContent='Enter a game name first.';return;}
+ button.disabled=true;status.textContent='Opening '+query+' in Google Play…';
+ try{
+  const result=await window.nexora.searchPlayStoreGames(query);
+  status.textContent=result.ok?'Google Play search opened in your emulator. Choose a game and tap Install inside Google Play.':result.error;
+  if(!result.ok)toast(result.error);
+ }catch(error){status.textContent='Could not open Google Play search.';toast('Play Store search failed.');}
+ finally{button.disabled=false;}
+});
