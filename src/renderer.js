@@ -22,10 +22,10 @@ function render(){
  const emptyAdd=$('emptyAdd');if(emptyAdd)emptyAdd.addEventListener('click',addGame);
 }
 function bindCards(){
- document.querySelectorAll('[data-play]').forEach(btn=>btn.addEventListener('click',async()=>{const result=await window.nexora.launchGame(btn.dataset.play);toast(result.ok?'Launching '+(games.find(g=>g.id===btn.dataset.play)?.name||'game')+'…':result.error);}));
- document.querySelectorAll('[data-remove]').forEach(btn=>btn.addEventListener('click',async()=>{await window.nexora.removeGame(btn.dataset.remove);games=games.filter(g=>g.id!==btn.dataset.remove);render();toast('Game removed from your library.');}));
+ document.querySelectorAll('[data-play]').forEach(btn=>btn.addEventListener('click',async()=>{const result=await window.nexora.launchGame(btn.dataset.play);toast(result.ok?'Launching '+(games.find(g=>g.id===btn.dataset.play)?.name||'game')+'…':result.error);if(result.ok)logActivity('launch','Launched '+(games.find(g=>g.id===btn.dataset.play)?.name||'game'),'Started from your Nexora library');}));
+ document.querySelectorAll('[data-remove]').forEach(btn=>btn.addEventListener('click',async()=>{await window.nexora.removeGame(btn.dataset.remove);const removed=games.find(g=>g.id===btn.dataset.remove);games=games.filter(g=>g.id!==btn.dataset.remove);render();if(removed)logActivity('remove','Removed '+removed.name,'Game removed from your library');toast('Game removed from your library.');}));
 }
-async function addGame(){const game=await window.nexora.addGame();if(game){if(!games.some(g=>g.id===game.id))games.push(game);render();toast(game.name+' added to Nexora.');}}
+async function addGame(){const game=await window.nexora.addGame();if(game){if(!games.some(g=>g.id===game.id))games.push(game);render();logActivity('add','Added '+game.name,'Game added to your library');toast(game.name+' added to Nexora.');}}
 function showView(view){
  if(!titles[view])return;
  activeView=view;
@@ -92,7 +92,7 @@ async function scanGamesNow() {
       toast(result.added + ' game(s) automatically added.');
       if ($('scanStatus')) $('scanStatus').textContent = result.added + ' GAMES AUTO-ADDED';
     } else {
-      showDetectedGames(result.detected || []);
+      showDetectedGames(result.detected || []);if((result.detected||[]).length)logActivity('scan','Game scan complete',(result.detected||[]).length+' new game(s) ready for review');
       if ($('scanStatus')) $('scanStatus').textContent = (result.detected || []).length + ' NEW GAMES FOUND';
     }
     await refreshScannerSettings();
@@ -126,7 +126,7 @@ if ($('addSelectedGames')) $('addSelectedGames').addEventListener('click', async
   const result = await window.nexora.addDetectedGames(selected);
   games = result.library || [];
   render(); closeReview();
-  toast(result.added + ' game(s) added to your library.');
+  if(result.added)logActivity('add','Added detected games',result.added+' game(s) added to your library');toast(result.added + ' game(s) added to your library.');
 });
 if (window.nexora.onScanProgress) window.nexora.onScanProgress(progress => {
   if ($('scanProgress')) $('scanProgress').classList.remove('hidden');
@@ -138,9 +138,29 @@ if (window.nexora.onPeriodicScan) window.nexora.onPeriodicScan(() => {
   scanGamesNow();
 });
 
-(async()=>{const data=await window.nexora.getLibrary();games=data.games||[];render();await refreshScannerSettings();const hour=new Date().getHours();if($('greeting'))$('greeting').textContent=hour<12?'GOOD MORNING':'WELCOME BACK';})();
+
+/* Player profile, local quest progress, activity history and real updater progress. */
+const PROFILE_KEY='nexora.player.profile.v1', ACTIVITY_KEY='nexora.player.activity.v1';
+const defaultProfile={name:'Local Player',username:'player',avatar:''};
+let playerProfile={...defaultProfile}, activityItems=[];
+function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
+function saveLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+function avatarFallback(){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g"><stop stop-color="#16885b"/><stop offset="1" stop-color="#264c40"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/><circle cx="50" cy="38" r="18" fill="#b7f3d1"/><path d="M15 96c3-23 17-34 35-34s32 11 35 34" fill="#b7f3d1"/></svg>')}
+function renderProfile(){const name=playerProfile.name||'Local Player',user=playerProfile.username||'player';['playerName','rankPlayerName'].forEach(id=>{if($(id))$(id).textContent=name});if($('playerUsername'))$('playerUsername').textContent='@'+user;if($('playerAvatar'))$('playerAvatar').src=playerProfile.avatar||avatarFallback();if($('userMiniName'))$('userMiniName').textContent=name;if($('rankScore'))$('rankScore').textContent=(120+games.length*35)+' XP';if($('playerPoints'))$('playerPoints').textContent=120+games.length*35;if($('playerGames'))$('playerGames').textContent=games.length;if($('playerLevel'))$('playerLevel').textContent=String(1+Math.floor(games.length/3)).padStart(2,'0');if($('questLibraryFill'))$('questLibraryFill').style.width=Math.min(100,games.length/3*100)+'%';if($('questLibraryText'))$('questLibraryText').textContent=Math.min(3,games.length)+'/3';if($('questLaunchFill'))$('questLaunchFill').style.width=(activityItems.some(a=>a.type==='launch')?100:0)+'%';if($('questLaunchText'))$('questLaunchText').textContent=activityItems.some(a=>a.type==='launch')?'1/1':'0/1';}
+function logActivity(type,title,detail){activityItems.unshift({type,title,detail,at:Date.now()});activityItems=activityItems.slice(0,8);saveLocal(ACTIVITY_KEY,activityItems);renderActivity();renderProfile();}
+function renderActivity(){const el=$('recentActivityList');if(!el)return;const glyph={add:'＋',launch:'▶',scan:'⌕',remove:'−',profile:'✦'};el.innerHTML=activityItems.length?activityItems.slice(0,4).map(a=>'<div class="activity-row"><span class="activity-icon">'+(glyph[a.type]||'•')+'</span><div class="activity-copy"><b>'+safeName(a.title)+'</b><small>'+safeName(a.detail)+'</small></div><span class="activity-time">'+new Date(a.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</span></div>').join(''):'<div class="activity-empty">Add or launch a game to start your activity feed.</div>';}
+function openProfileEditor(){if(!$('profileOverlay'))return;$('profileNameInput').value=playerProfile.name||'';$('profileUsernameInput').value=playerProfile.username||'';$('avatarPreview').src=playerProfile.avatar||avatarFallback();$('profileOverlay').classList.remove('hidden')}
+function closeProfileEditor(){$('profileOverlay')?.classList.add('hidden')}
+if($('editProfileBtn'))$('editProfileBtn').addEventListener('click',openProfileEditor);
+if($('closeProfile'))$('closeProfile').addEventListener('click',closeProfileEditor);
+if($('cancelProfile'))$('cancelProfile').addEventListener('click',closeProfileEditor);
+if($('avatarFile'))$('avatarFile').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>2*1024*1024){toast('Choose an image smaller than 2 MB.');event.target.value='';return;}const reader=new FileReader();reader.onload=()=>{$('avatarPreview').src=String(reader.result)};reader.readAsDataURL(file)});
+if($('saveProfile'))$('saveProfile').addEventListener('click',()=>{const name=$('profileNameInput').value.trim().slice(0,24)||'Local Player';const username=$('profileUsernameInput').value.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,20)||'player';playerProfile={name,username,avatar:$('avatarPreview').src===avatarFallback()?'':$('avatarPreview').src};saveLocal(PROFILE_KEY,playerProfile);renderProfile();logActivity('profile','Player profile updated','Your local player card was saved');closeProfileEditor();toast('Player profile saved.')});
+if($('downloadPercent'))$('downloadPercent').textContent='0%';
+function renderUpdateProgress(status){const card=$('updateDownloadCard'),empty=$('noDownloadsPanel');if(!card)return;if(status.type==='progress'){card.classList.remove('hidden');empty?.classList.add('hidden');const percent=Math.max(0,Math.min(100,Math.round(status.percent||0)));$('downloadProgressFill').style.width=percent+'%';$('downloadPercent').textContent=percent+'%';$('downloadMetaRight').textContent=percent+'% complete';$('downloadStatusText').textContent=percent>=100?'Finishing update…':'Downloading Nexora update in the background';}else if(status.type==='available'){card.classList.remove('hidden');empty?.classList.add('hidden');$('downloadTitle').textContent='Downloading launcher update';$('downloadStatusText').textContent='Nexora update is available. Preparing download…';}else if(status.type==='downloaded'){$('downloadProgressFill').style.width='100%';$('downloadPercent').textContent='100%';$('downloadMetaRight').textContent='Ready to install';$('downloadStatusText').textContent='Update downloaded. Nexora will restart to finish installing.';}else if(status.type==='error'){card.classList.add('hidden');empty?.classList.remove('hidden');}}
+\n(async()=>{const data=await window.nexora.getLibrary();games=data.games||[];playerProfile=readLocal(PROFILE_KEY,defaultProfile);activityItems=readLocal(ACTIVITY_KEY,[]);render();renderProfile();renderActivity();await refreshScannerSettings();const hour=new Date().getHours();if($('greeting'))$('greeting').textContent=hour<12?'GOOD MORNING':'WELCOME BACK';})();
 if(window.nexora.onUpdateStatus)window.nexora.onUpdateStatus(status=>{
- if(status.type==='available')toast('Nexora update found — downloading in background…');
+ if(status.type==='available')toast('Nexora update found — downloading in background…');\n renderUpdateProgress(status);
  if(status.type==='downloaded')toast('Nexora updated to v'+status.version+' — restarting…');
  if(status.type==='error')toast('Could not check for updates. Will retry later.');
 });
