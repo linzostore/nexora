@@ -19,7 +19,7 @@ function writeLibrary(data) {
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1480, height: 940, minWidth: 1080, minHeight: 720,
-    backgroundColor: '#f9dfe0',
+    backgroundColor: '#541d2a',
     title: 'Nexora',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,
