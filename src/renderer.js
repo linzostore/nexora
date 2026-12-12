@@ -4,7 +4,7 @@ let activeView = 'home';
 const icons = ['✦','◈','✧','⬡','❖','✺'];
 const titles = {home:'Your gaming universe.',library:'Game library',downloads:'Downloads',stats:'Gaming statistics',store:'Explore store',purchased:'Purchased games',friends:'Friends',payments:'Payments',notifications:'Notifications'};
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800);}
-function safeName(name){return String(name||'Untitled game').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');}
+function safeName(name){return String(name||'Untitled game').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replaceAll(String.fromCharCode(34),'&quot;').replace(/'/g,'&#39;');}
 function card(game){
  const index=Math.abs([...game.name].reduce((a,c)=>a+c.charCodeAt(0),0))%icons.length;
  return `<article class="game-card"><div class="game-top"><span class="game-tag">PC GAME</span><span class="game-mark">${icons[index]}</span></div><div><h3>${safeName(game.name)}</h3><p title="${safeName(game.path)}">${safeName(game.path)}</p><div class="game-actions"><button class="play-btn" data-play="${game.id}">▶ PLAY NOW</button><button class="remove-btn" data-remove="${game.id}">Remove</button></div></div></article>`;
