@@ -167,3 +167,6 @@ body{display:flex;flex-direction:column}
 .app-shell{height:calc(100vh - 40px);min-height:0;flex:1}
 .main{height:100%;min-height:0}
 @media(max-width:1000px){.window-titlebar{padding-left:12px}.titlebar-brand i{display:none}.window-control{width:39px}}
+
+.maximize-glyph.is-maximized:before{content:"";position:absolute;width:8px;height:7px;left:-4px;top:-4px;border:1px solid currentColor;border-radius:1px;background:#30203b}
+.maximize-glyph.is-maximized{transform:translate(2px,2px)}
