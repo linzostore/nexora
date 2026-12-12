@@ -34,3 +34,13 @@ $('railAdd').addEventListener('click',addGame);$('heroAdd').addEventListener('cl
 $('settingsBtn').addEventListener('click',()=>{window.nexora.openDataFolder();toast('Opening Nexora data folder…');});
 $('searchInput').addEventListener('input',event=>{const q=event.target.value.toLowerCase();const filtered=games.filter(g=>g.name.toLowerCase().includes(q));if(activeView==='library')$('allGames').innerHTML=filtered.length?filtered.map(card).join(''):'<div class="panel empty-state" style="grid-column:1/-1">No games match your search.</div>';else $('recentGames').innerHTML=(q?filtered.slice(0,3):[...games].reverse().slice(0,3)).map(card).join('')||'<div class="panel empty-state" style="grid-column:1/-1">No games found.</div>';bindCards();});
 (async()=>{const data=await window.nexora.getLibrary();games=data.games||[];render();const hour=new Date().getHours();$('pageTitle').innerHTML=(hour<12?'Good morning, ':hour<18?'Good afternoon, ':'Good evening, ')+'<b>Player</b>';})();
+
+
+// Keep the launcher informed while updates are checked and installed in the background.
+if (window.nexora.onUpdateStatus) {
+  window.nexora.onUpdateStatus(status => {
+    if (status.type === 'available') toast('Nexora update found — downloading in background…');
+    if (status.type === 'downloaded') toast('Nexora updated to v' + status.version + ' — restarting…');
+    if (status.type === 'error') toast('Could not check for updates. Will retry later.');
+  });
+}
