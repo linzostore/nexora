@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 let games = [];
 let activeView = 'home';
 const icons = ['✦','◈','✧','⬡','❖','✺'];
-const titles = {home:'Home',library:'My library',downloads:'Downloads',stats:'Playtime & stats',store:'Discover games',purchased:'Purchased games',friends:'Friends',payments:'Payments',notifications:'Notifications'};
+const titles = {home:'Home',library:'My library',downloads:'Downloads',stats:'Playtime & stats',store:'Discover games',purchased:'Purchased games',friends:'Friends',payments:'Payments',notifications:'Notifications',playstore:'Google Play Games'};
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800);}
 function safeName(name){return String(name||'Untitled game').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replaceAll(String.fromCharCode(34),'&quot;').replace(/'/g,'&#39;');}
 function card(game){
