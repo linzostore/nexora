@@ -19,3 +19,16 @@ footer{margin-top:24px}
 .toast{z-index:30}
 @media(max-width:1100px){.main{padding-left:22px;padding-right:22px}.hero{height:210px}.hero-art{right:1%}.hero-logo{width:125px;height:125px}.top-actions{gap:10px}.search{width:170px}}
 @media(max-height:760px){.main{overflow-y:auto}.hero{height:190px}.content{padding-top:16px}.section-heading{margin-top:20px}.game-card{min-height:125px}}
+
+.featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.featured-card{display:grid;grid-template-columns:125px minmax(0,1fr);gap:15px;align-items:center;min-height:155px;padding:14px;border-radius:16px;background:#632838;border:1px solid #ffffff10;box-shadow:0 8px 18px #2a101b25}
+.featured-art{height:125px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.minecraft-art{background:linear-gradient(145deg,#6d9e55,#315a39 55%,#263b31)}
+.pixel-mark{font:900 68px Manrope,sans-serif;color:#e7e0c9;text-shadow:5px 5px 0 #34412f,10px 10px 0 #202a24;transform:rotate(-8deg)}
+.cs-art{background:radial-gradient(circle at 70% 25%,#c98b4b,#4d3031 52%,#271c28)}
+.cs-mark{font:900 49px Manrope,sans-serif;letter-spacing:-5px;color:#f3e4d4;text-shadow:0 5px 20px #160e12}
+.cs-mark span{color:#f0a74d}
+.featured-info h3{font:800 17px Manrope;margin:8px 0 4px}
+.featured-info p{font-size:10px;line-height:1.5;color:#dcb6ba;margin:0 0 12px}
+.featured-info .play-btn{font-size:8px}
+@media(max-width:1100px){.featured-grid{grid-template-columns:1fr}.featured-card{grid-template-columns:105px minmax(0,1fr)}.featured-art{height:105px}}
