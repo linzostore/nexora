@@ -78,12 +78,18 @@ app.whenReady().then(() => {
     else mainWindow.maximize();
     return mainWindow.isMaximized();
   });
+  ipcMain.handle('app:window-toggle-fullscreen', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return { fullscreen: false };
+    mainWindow.setFullScreen(!mainWindow.isFullScreen());
+    return { fullscreen: mainWindow.isFullScreen() };
+  });
   ipcMain.handle('app:window-close', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
     return true;
   });
   ipcMain.handle('app:window-get-state', () => ({
-    maximized: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isMaximized())
+    maximized: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isMaximized()),
+    fullscreen: Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isFullScreen())
   }));
   ipcMain.handle('app:check-updates', async () => {
     if (isDev) return { ok: false, message: 'Updates are checked in the installed Windows app.' };
