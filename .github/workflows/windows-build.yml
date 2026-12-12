@@ -38,6 +38,9 @@ jobs:
           node --check src/preload.js
           node --check src/renderer.js
 
+      - name: Generate Nexora Windows icons
+        run: npm run icons
+
       - name: Build Windows installer and update metadata
         run: npx electron-builder --win nsis --publish always
         env:
