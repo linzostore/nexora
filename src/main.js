@@ -130,6 +130,42 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+
+  ipcMain.handle('playstore:emulator-status', () => {
+    if (process.platform !== 'win32') return { supported: false, found: [] };
+    const roots = [
+      process.env['PROGRAMFILES'] || 'C:\\Program Files',
+      process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)',
+      process.env.LOCALAPPDATA || ''
+    ].filter(Boolean);
+    const candidates = [
+      { name: 'BlueStacks 5', paths: roots.flatMap(root => [path.join(root, 'BlueStacks_nxt', 'HD-Player.exe'), path.join(root, 'BlueStacks', 'HD-Player.exe')]), args: ['--instance', 'Pie64'] },
+      { name: 'LDPlayer', paths: roots.flatMap(root => [path.join(root, 'LDPlayer9', 'dnplayer.exe'), path.join(root, 'LDPlayer', 'dnplayer.exe')]), args: [] },
+      { name: 'MEmu', paths: roots.map(root => path.join(root, 'Microvirt', 'MEmu', 'MEmu.exe')), args: [] },
+      { name: 'NoxPlayer', paths: roots.map(root => path.join(root, 'Nox', 'bin', 'Nox.exe')), args: [] }
+    ];
+    const found = candidates.map(item => ({ name: item.name, executable: item.paths.find(file => fs.existsSync(file)), args: item.args })).filter(item => item.executable);
+    return { supported: true, found: found.map(({ name }) => ({ name })) };
+  });
+  ipcMain.handle('playstore:launch-emulator', async (_, requestedName) => {
+    if (process.platform !== 'win32') return { ok: false, error: 'Android emulators are supported from Nexora on Windows.' };
+    const roots = [process.env['PROGRAMFILES'] || 'C:\\Program Files', process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', process.env.LOCALAPPDATA || ''].filter(Boolean);
+    const candidates = [
+      { name: 'BlueStacks 5', paths: roots.flatMap(root => [path.join(root, 'BlueStacks_nxt', 'HD-Player.exe'), path.join(root, 'BlueStacks', 'HD-Player.exe')]), args: [] },
+      { name: 'LDPlayer', paths: roots.flatMap(root => [path.join(root, 'LDPlayer9', 'dnplayer.exe'), path.join(root, 'LDPlayer', 'dnplayer.exe')]), args: [] },
+      { name: 'MEmu', paths: roots.map(root => path.join(root, 'Microvirt', 'MEmu', 'MEmu.exe')), args: [] },
+      { name: 'NoxPlayer', paths: roots.map(root => path.join(root, 'Nox', 'bin', 'Nox.exe')), args: [] }
+    ];
+    const selected = candidates.find(item => item.name === requestedName);
+    const executable = selected && selected.paths.find(file => fs.existsSync(file));
+    if (!executable) return { ok: false, error: 'That emulator is not installed in its standard Windows location.' };
+    try {
+      const child = spawn(executable, selected.args, { detached: true, stdio: 'ignore', windowsHide: false });
+      child.unref();
+      return { ok: true, name: selected.name };
+    } catch (error) { return { ok: false, error: error.message }; }
+  });
+
   ipcMain.handle('library:get', () => readLibrary());
   ipcMain.handle('scanner:get-settings', () => {
     const data = readLibrary();
