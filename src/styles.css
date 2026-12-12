@@ -138,3 +138,32 @@ footer span:first-child{font-weight:900;color:#c8a0db}
 @media(max-width:1250px){.dashboard-layout{grid-template-columns:minmax(0,1fr) 245px}.content{padding-left:20px;padding-right:20px}.recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.app-shell{padding:8px;gap:8px}.sidebar{width:185px;flex-basis:185px}.dashboard-layout{grid-template-columns:1fr}.right-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.quick-panel{display:none}.topbar{padding:0 18px}}
 @media(max-height:760px){.app-shell{min-height:600px}.hero{height:215px}.content{padding-top:17px}.section-heading{margin-top:18px}.side-library{max-height:150px}}
+
+/* Nexora custom Windows title bar */
+.window-titlebar{
+  height:40px;flex:0 0 40px;display:flex;align-items:center;
+  padding:0 8px 0 18px;gap:12px;
+  background:linear-gradient(90deg,#21132b 0%,#2b1735 55%,#24132d 100%);
+  border-bottom:1px solid #ffffff12;
+  -webkit-app-region:drag;user-select:none
+}
+.titlebar-brand{display:flex;align-items:center;gap:9px;height:100%;color:#f8edff;font-size:9px;font-weight:900;letter-spacing:2px}
+.titlebar-brand img{width:22px;height:22px;border-radius:7px;box-shadow:0 0 14px #a879ff55}
+.titlebar-brand i{font-style:normal;font-size:7px;font-weight:700;letter-spacing:1.2px;color:#927aa3;margin-left:2px}
+.titlebar-drag-space{flex:1;align-self:stretch}
+.window-controls{height:100%;display:flex;align-items:stretch;gap:3px;-webkit-app-region:no-drag}
+.window-control{width:43px;height:32px;align-self:center;border:0;border-radius:8px;background:transparent;color:#d9c8e2;display:grid;place-items:center;transition:background .16s,color .16s;-webkit-app-region:no-drag}
+.window-control:hover{background:#ffffff12;color:#fff}
+.window-control:focus-visible{outline:1px solid #c58cff;outline-offset:-3px}
+.window-control span{display:block;position:relative}
+.minimize-glyph{width:11px;height:1px;background:currentColor}
+.maximize-glyph{width:10px;height:10px;border:1px solid currentColor;border-radius:1px}
+.close-glyph{width:12px;height:12px}
+.close-glyph:before,.close-glyph:after{content:"";position:absolute;left:5px;top:0;width:1.5px;height:13px;background:currentColor;border-radius:2px}
+.close-glyph:before{transform:rotate(45deg)}
+.close-glyph:after{transform:rotate(-45deg)}
+.close-control:hover{background:#d83f68;color:#fff}
+body{display:flex;flex-direction:column}
+.app-shell{height:calc(100vh - 40px);min-height:0;flex:1}
+.main{height:100%;min-height:0}
+@media(max-width:1000px){.window-titlebar{padding-left:12px}.titlebar-brand i{display:none}.window-control{width:39px}}
